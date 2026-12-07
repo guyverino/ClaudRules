@@ -471,7 +471,7 @@ folder `<studio>\video\<NN>-<slug>\`, next to `video.mp4` / `video.srt`:
    whether to replace (delete) the old one.
 4. **Public** is their separate word: `python yt.py video publish <id>` (or `--at <ISO time>`).
    **Playlists = the SERIES.md sections, one each, no common one** (the developer 24.11): «Старт» (А)
-   `PLEs0_06edco8`; «Стратегии и результат» (Д) `PLPFu2C3qfMtU` (created 29.11 with video 28); «Поиск монет» (Г) `PLbU4sInQgQC0` (created 03.12 with video 23); «График» (Б), «Автофигуры» (В), «Торговля и удалённо» (Е) are created private (`yt.py playlist create --title … --privacy private
+   `PLEs0_06edco8`; «Стратегии и результат» (Д) `PLPFu2C3qfMtU` (created 29.11 with video 28); «Поиск монет» (Г) `PLbU4sInQgQC0` (created 03.12 with video 23); «Торговля и удалённо» (Е) `PLYSQMUSZfRGs` (created 07.12 with video 30); «График» (Б), «Автофигуры» (В) are created private (`yt.py playlist create --title … --privacy private
    --lang ru`) when their first video is uploaded, and their ids written here. Upload with
    `--playlist <id>` or `yt.py playlist add <id> <video>`. Chapters in the description are what
    YouTube turns into the clickable segments on the progress bar.
