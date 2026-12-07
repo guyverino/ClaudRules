@@ -182,11 +182,15 @@ the most the caption band holds.
 
 ## Privacy — check before rendering
 
-The clips go to a public group. On every screenshot look for: API keys and secrets, passwords,
-balances, account and core names, server addresses, Telegram IDs. Key fields and passwords are
-never shown: cover them with a patch (paint the rectangle in the surrounding background colour
-with PIL in the job copy, never in the original). For balances and names, say in one line what is
-visible and render as is unless the developer said otherwise.
+The clips go to a public group. **Standing rule from the developer (2026-11-28): check every
+screenshot for personal data and BLUR whatever is found — unasked, every clip.** Look for: API
+keys and secrets, passwords, server IPs and hosts, account / organisation / user / tunnel IDs,
+the person's name and avatar initials, e-mails, Telegram IDs, wallets. Blur them in the job copy
+with PIL (`GaussianBlur` on the cropped rectangle, radius ≥ 12, then a second pass so no glyph
+survives), never in the original; a field the developer already covered with a solid box may stay
+as is. Core names, exchange names and a one-time code that has already expired are not personal.
+Balances: say in one line what is visible and render as is unless the developer said otherwise.
+The hand-over lists every blurred rectangle by screenshot.
 
 ## Output
 

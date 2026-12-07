@@ -94,8 +94,8 @@ since #1492 and a plain `type` adds to it —, `d24h` twice, Bybit `scr-mkt-1-`)
   turned before it (a next coin opens at its own zoom); the price scale is reset to «Авто» on each
   next coin by the director; a geometry wait stops by itself when the coins run out.
 - **Several kinds of one family (formations) are searched one kind per chapter**, the other rows
-  hidden, `wait_line` with that row's title; a kind not found in the wait drops its chapter (video 18:
-  channel, wedge and double top found, no flag).
+  hidden, `wait_line` with that row's title; a kind not found in the wait drops its chapter (video 18,
+  22.11: no flag; found on 28.11 by `flaghunt.gen.py` — the day's movers, risers and fallers, on the chart, coin by coin; the one filmed followed a drop).
 - **Only the row being explained is on screen** (the developer, 22.11, video 18): before a line, a card or
   a setting is talked about, every other row is hidden by its eye (cut steps); a frame with all rows
   on is for the comparison only.
@@ -187,8 +187,103 @@ Rules from 22–23.11 (videos 9, 11, 12, 21, 22):
   checkbox's state too (the prefix tick was already off — a press turned it on).
 - A tick whose effect needs data the studio does not have (order-line captions, no orders on the
   studio coins) is hovered and described, never pressed: a click that changes nothing is noise.
+- **A tool video opens every settings popup it uses and walks its fields** (the developer, 29.11, video 28:
+  «ты не нажал кнопку параметров и не рассказал что в них»), and shows the tool's own workflow, not
+  one run of it: in the tuner — search, copy v1 → v2 with the arrow, change a setting («сделок ≥»),
+  search again, compare the two columns. A result in a table is then shown on its picture (the deal
+  in the trade pane), on a row that clearly differs.
+- **Every line points at what it talks about** (the developer, 29.11, video 28: «очень много ты говоришь о
+  чем-то, но не показываешь рамкой о чем говоришь»). Only clicks and moves get a frame from the journal;
+  every other narrated step — a wait over a result, a move whose line names something else (a row of
+  tabs, two buttons) — gets one in the take's `marks.json`, measured from a frame. Waits in a row take
+  `"from": "start", "until": "step"` (one part of a card at a time); a line running over several steps
+  takes `"until": "next"` or the same rect on each of its steps. Check every mark on frames of the
+  assembled video at the subtitle's middle, not only on the take.
+- **Nothing is called «важно смотреть»** unless the FAQ says so (29.11: «почему ты сказал что важно
+  смотреть вне выборки??»): describe what a line shows, not how much it matters.
+- **No slash in a narrated name** («Вход/Выход» was read «вход слэш выход»): write «вход и выход».
+- **A view or mode is shown on its object before its settings** (the developer, 02.12, video 23: «после
+  слова мини сразу уходит в настройки, а не показывает её на детекте»): switch it, close the popup, then
+  hold on the object and frame each part the voice names; a setting is narrated while its popup is open.
+  A short-lived object (a detect card, ~30 s) gets one take per view.
+- **A take whose capture started late is a reshoot** (02.12: four detect takes under 99 % CPU — the
+  developer's debug terminal took 17 cores): `assemble.plan` warns «capture_lag … reshoot this take» and the
+  picture runs seconds behind the journal (a popup still open while the voice is on the card). Check CPU
+  before a shoot and that warning after it; never close the developer's processes — ask.
+- **Right clicks carry a «ПКМ» badge** drawn by `preview.py` for 1.5 s; narrate «правый клик» anyway.
+- **A word the voice says wrong is written twice: `{детект|дэтект}`** — subtitles get the left side, the
+  voice the right (`pace.spoken` / `pace.voiced`; 02.12: «детект» came out «detect», then soft «детект»).
+  NEVER a stress mark U+0301: the replacement that added one erased «детект» from a dozen lines' text
+  («Пришёл .», «тип а», «открывать ы») and the video went out like that.
+- **Every voicing is heard before the build** (02.12: «проверяй озвучку»):
+  `D:	oolssr-venv\Scripts\python.exe privateilm\edit\hear.py <takes…>` transcribes each line with
+  a local Whisper and flags ANY meant word not heard; read every flag (a term spelled another way is fine,
+  a missing word is a reshoot of the line). It cannot tell Э from Е — that one is by ear.
+- **Name the fields behind a feature where they live** (02.12, video 23: «нужно сказать конкретные поля … в
+  разделе Main»): the strategies window opens for viewing (`toolbar-strategies`, `strat-search`, a tree row by
+  `click strat-tree-scroll row [i, 32]`, a section `sec-<n>`; ticks, «Старт», footer `sel-*`, `core-run-*`,
+  right clicks in the tree stay refused), and each field gets its own line and frame.
+- **A popup that the next chapter opens again stays open across the seam** (02.12: a close, a fast reopen
+  — «никчему»): cut the close in one take and the reopen in the next.
+- **No letter-and-digit codes in narration** (29.11: «В1» was voiced «вадин»; «v1», «v2» likewise): say
+  what they are — «найденный вариант», «первый набор», «второй набор». The voice has no lexicon.
+- **Measure a mark on a full-size frame** (29.11: the «годных: 107» frame landed beside the chip — its rect
+  was taken off a frame scaled to 1280 and multiplied wrong). Extract the take's frame at 1920 for every rect.
+- **A row the element map cannot name** (an id ending in a long number reads as an entity number and is
+  dropped: the tuner's `an-tickrow-<uid>`) is pressed with `click` + `row: [i, px]` on its list
+  (`an-ticks-rows`, 32 px a row at 1080p); a row must be whole on screen or the step refuses. Pick the
+  sort that puts the wanted row on top first, from a probe take with frames of every sort.
+- A popover with `overlay_closable(false)` laid over its own button closes only by its ✕ — a `close`
+  the director refuses: open it as a chapter's last step.
+- Before blaming a take on the director, read the Windows Application log: video 28's chapter died
+  on an app abort (0xc0000409, no panic.log) when a tuner seed was pinned in the baseline.
 - This file is updated in the same turn whenever a take teaches something new (the developer,
   23.11).
+
+Rules from 03.12 (video 26, «Отчёт» rework):
+- **A filter is PRESSED, not pointed at** («ни один фильтр не нажат»): open the menu, pick the item, let the
+  table change on screen; the revert to the starting value is `quiet` and its steps are marked
+  `"edit": "fast"` in the take's copy (a silent revert at normal speed left 15 s of no voice).
+- **A detach is shown, not cut**: start on the docked panel (MANUAL) and press ⧉ on screen; in AUTO the
+  panel is a full-window tab with no ⧉ — say so.
+- **Never read profit aloud**; the numbers may stay on screen.
+- **`pick` drops refused names even with `hover`**: point at a core-writing button (`report-selection-mutate`
+  «Удалить (N)») with `move`.
+- **Trade window**: `wheel` with `window: true` zooms it (a `wait` first — the chart appears only once the
+  replay is in); BB1 trades get no ticks in the studio, GateF ones do; a candle-mode switch is invisible once
+  ticks are drawn — show the trade style (Метки / Линии Moonbot) instead, and open a second trade to prove
+  the ⚙ view is kept for every trade window. Popup cells drawn over a chart are clickable (paint order).
+- **Pick rows by the studio's report DB** (`<studio>\data\reports.sqlite`, `orders_rep`, read-only URI):
+  duration, profit and core per row in the table's own order, and each filter's total checked green before
+  the take.
+- **No line on a click that opens something** (0:13 of the first cut: «нажал и зависло на полуоткрытии»):
+  a line longer than the click step makes `assemble.py` hold the picture at the next line's step, which is
+  the half-open window. Say it on the wait BEFORE the click (long enough for the line), press silently.
+- **Routine actions are not announced** («отодвинем на щелчок колеса — вообще не надо говорить»): a wheel
+  notch, a scroll, a close just happen.
+- **A popup over its own trigger is closed by its ✕**, never by a second press on the trigger (it lands on
+  the popup). A ✕ name holds the banned `close`: lift that one name in `POPUP_CLOSERS` (scenario.rs).
+
+Rules from 07.12 (video 30, «Станция»):
+- **A video that installs or configures a station** sets `"station_setup": true`; only `STATION_PRESSABLE`
+  (scenario.rs) opens — never the settings Save (it saves the cores' page too). Server password, bot token
+  and chat id live in studio files (`station-server.txt`, `station-bot-token.txt`, `station-chat.txt`) and the
+  chapters that type them are `*.secret.json` (ignored); `shoot.ps1` takes those when no `.ru.json` exists.
+  The test server goes back with `scenarios/30-station/reset-server.sh`.
+- **The director sees only `id`s, not `debug_selector`s** (rows of the station cores table, the pair code
+  line, the notification rows): wait for those by time and frame them in the edit. A name ending in a long
+  number (a chat id: `tgns-chart-on-<chat>`) is reached by spelling it whole (map.rs `find_by_raw_segment`);
+  `pick` by prefix still cannot see it.
+- **`wait_for` is always cut by `assemble.py`**: to show what happens during it (an install log) or right
+  after it (a code), change that step in the TAKE's copy to `"do": "wait"` with `"edit": "fast"` or `keep_s`.
+- **Telegram is drawn from the developer's screenshots** (`scenarios/30-station/telegram.gen.py`): blur the
+  whole shot and paste back only the bot's window or chat — the developer, 07.12: «в телеграме ничего видно не должно
+  быть». Personal data in a filmed take (core addresses, chat id) is blurred before the edit with
+  `edit/blur.py <take>` and the take's `blur.json`.
+- **A pairing code lives 10 minutes**: pair live — the developer sends it while the take waits — and the
+  terminal shows the chat only after «Обновить» or a page switch.
+- **A sleeping display records nothing** (`ffmpeg … не сообщил о записанном видео`): after a long idle,
+  wake it with a 1 px mouse move and back before the take.
 
 ## 2. Build the director when the overlay changed
 
@@ -367,8 +462,7 @@ folder `<studio>\video\<NN>-<slug>\`, next to `video.mp4` / `video.srt`:
    whether to replace (delete) the old one.
 4. **Public** is their separate word: `python yt.py video publish <id>` (or `--at <ISO time>`).
    **Playlists = the SERIES.md sections, one each, no common one** (the developer 24.11): «Старт» (А)
-   `PLEs0_06edco8`; «График» (Б), «Автофигуры» (В), «Поиск монет» (Г), «Стратегии и результат» (Д),
-   «Торговля и удалённо» (Е) are created private (`yt.py playlist create --title … --privacy private
+   `PLEs0_06edco8`; «Стратегии и результат» (Д) `PLPFu2C3qfMtU` (created 29.11 with video 28); «Поиск монет» (Г) `PLbU4sInQgQC0` (created 03.12 with video 23); «График» (Б), «Автофигуры» (В), «Торговля и удалённо» (Е) are created private (`yt.py playlist create --title … --privacy private
    --lang ru`) when their first video is uploaded, and their ids written here. Upload with
    `--playlist <id>` or `yt.py playlist add <id> <video>`. Chapters in the description are what
    YouTube turns into the clickable segments on the progress bar.
@@ -388,6 +482,19 @@ afterwards. Watermark and channel links are set by hand in Studio (the API's wat
 204 and does nothing). Quota: 100 uploads/day per project.
 
 ## Gotchas
+
+- **The screener's «Рассчитать» in the first minute of a take finds nothing filterable** (28.11, video 18):
+  a market's 5-minute cache lags until the first recorder pass, a lagging answer passes no event filter
+  (`scan::STALE_CACHE_MS`), and «Подход ≤» listed 0 of 2538 coins when pressed at 15 s. A take that calculates
+  starts with a cut wait of ~75 s, above all on the day's first studio run.
+- **Which coins carry ONE row's line, market-wide**: leave only that row on screen, «Рассчитать», filter
+  «Подход ≤» at a wide percentage (50): a coin with no kept line has no nearest line and fails it. That is
+  how the coins with a double top were found (28.11) before any coin is opened — a scouting take (all `cut`,
+  `scenarios/18-formations/scout.gen.py`) then shows each listed coin full screen to choose by eye.
+  **Never for a flag in the studio**: its cache holds the core's ring rows (a range, no open or close),
+  a flag's pole is measured only on known opens and closes (`formations::pole`), so the screener lists
+  no flag there at all (0 in twelve calculations). The chart's own series has full candles: search a flag
+  on the chart over the day's movers, risers and fallers (`flaghunt.gen.py`).
 
 - The «Отчёт» panel is on screen in most takes: ALWAYS make its total positive (the developer, 24.11) — cut
   steps at the take's start switch its period to a green day (`rep-period:trigger` →
