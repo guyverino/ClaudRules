@@ -282,6 +282,15 @@ Rules from 07.12 (video 30, «Станция»):
   `edit/blur.py <take>` and the take's `blur.json`.
 - **A pairing code lives 10 minutes**: pair live — the developer sends it while the take waits — and the
   terminal shows the chat only after «Обновить» or a page switch.
+- **In a drawn take a pointer step is only its glide and press** (`telegram.gen.py` `POINT_S`): the edit
+  starts a pointer step's line at the step's END (`assemble.voice_at`), so a pointer step holding the whole
+  screen time put every line 6–8 s behind its picture (the developer, 07.12: «рассинхрон», «картинка висит,
+  а ты молчишь»). Screen time after the glide is a wait step of its own. Drawn shots run in the order they
+  were taken (a later chat state shown before an earlier one reads as a mistake).
+- **Read the silences before handing over**: list every gap over 1.5 s between subtitles in `video.srt`
+  and fix each (a line that covers it, a `keep_s`, a fast step); the developer counts them by eye.
+- **A press that changes nothing on screen is cut, not narrated** (07.12: the chat was already listed,
+  «Обновить тыкнул не в тему»): say what the frame shows.
 - **A sleeping display records nothing** (`ffmpeg … не сообщил о записанном видео`): after a long idle,
   wake it with a 1 px mouse move and back before the take.
 
