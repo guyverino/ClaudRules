@@ -22,6 +22,17 @@ Then re-run that same trace for the inputs nobody builds a feature for:
 - **first** — the very first tick/frame/request, before any state exists.
 - **shutdown** — the flow in progress while everything is being torn down.
 
+- **recovery** — the snapshot or resync that arrives after the diffs. A guard keyed on the last
+  APPLIED value instead of the expected one drops exactly that snapshot; errors merged under one
+  label send the same forbidden request again (and an amend path's shared fallback may cancel a
+  live order).
+
+Two more questions on every trace. **Which role runs this hop** — a file named after the client
+may execute only on the server, and a gate on a path that never runs in that role is dead on both
+sides. **What the user gets at the end** — the result at the consumer, among the neighbouring
+mechanisms that compete with it: a priority raised to the level the competitors already had, or a
+refused move that leaves the old order resting, is the action done and the goal missed.
+
 A hop that silently substitutes a default where the previous hop failed is a finding, not a
 convenience. So is a flow that works only because a later stage happens to re-run.
 

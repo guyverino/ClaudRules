@@ -26,6 +26,13 @@ For every function, method, enum, struct field, constant or invariant the change
 3. Grep for **anything the change replaced and left alive**: the old function name, the old
    config key, the old module path. Surviving references and compat aliases are findings.
 
+4. A **reshaped state model** keeps the old machine effect: build the table of who writes each
+   field, where and when, and who reads it, then check the observable statuses, timeouts and side
+   effects against the old code — a model rebuilt from the flags' guessed meaning drifts silently.
+5. A **canon or spec named as the source** ("ported from X", "per the spec") is opened and its
+   decision table compared line by line — threshold, quorum, cooldown, sample, order — not its
+   name. A literal spec that breaks a contract outside the task's layer is a finding too.
+
 A type-checked call is not a verified call. Report the caller line, not the definition.
 
 ## Known false alarms

@@ -231,7 +231,8 @@ receipt of an orchestrate task adds one line: `0.7 workers: <part — model — 
 ## 1. Ground truth (before writing anything)
 
 Read the actual source (including vendored/forked deps, not from memory), the logs, or add a
-counter and run.
+counter and run. Every task but a trivial one names, in one line, the classes of the **sin catalog**
+(near the end of this file) it is exposed to; that line rides the §10 receipt as `sins:`.
 
 - **"Read in full" is a claim about the record.** I say I read a file whole only when a Read of
   it without `offset`/`limit` came back untruncated — Read stops at 2000 lines by default, and
@@ -289,7 +290,8 @@ Which files, which existing component I reuse, where it goes through the shared 
 Split new code into modules up front rather than growing one file; follow the repo's established
 module/panel pattern, don't invent a parallel one. The plan states its size — the code files I
 expect to touch — and that number is the `объём ≈N файлов` of the §0 line, which §0's overrun
-exception reads.
+exception reads. Before the plan is final I read it against the **sin catalog** near the end of
+this file — the classes named in §1 first.
 
 🚩 **Gate (four questions at a fork):** before I pick a fix or a mechanism I answer four questions
 in writing, each with a file:line, a commit or a number. **Why was the code I am changing
@@ -499,7 +501,8 @@ cheaper" is my own judgement put back in the seat the filter was built to take, 
 reads the count from the agents' answers, so the skip surfaces as a WARN whatever the receipt says.
 
 🚩 **Gate:** dedupe by `file:line`, then open every cited line and re-derive severity myself — a
-finding is a hypothesis, not a diagnosis. Most skeptical of race claims: agents routinely miss an
+finding is a hypothesis, not a diagnosis, and the catalog's "How review fails" applies to my
+judging of it as much as to the reviewers. Most skeptical of race claims: agents routinely miss an
 outer lock or an interleaving that can't happen inside one frame. Every finding ends fixed,
 **refuted against the source**, or named as pre-existing (the third answer below) — never dismissed as "sounds plausible either way", never
 auto-applied because it sounded confident. A finding earns a fix only with **three answers**:
@@ -637,7 +640,7 @@ it reveals a stage I skipped on autopilot, I go run that stage instead of writin
 ```
 Class + recipe: <what I stated at §0>
 0.5 understanding: <asked n question(s) in k window(s): what was chosen · решил сам: … | Понял так: … | N/A: trivial> <a confirmation window before an outward action: "N/A: confirmation, <what>">
-1 ground truth:  <file:line I read / the number I measured | N/A> · parallel: <none (n commits · m PRs read) | overlap: <sha/#PR> — stopped | N/A: no other contributors>
+1 ground truth:  <file:line I read / the number I measured | N/A> · parallel: <none (n commits · m PRs read) | overlap: <sha/#PR> — stopped | N/A: no other contributors> · sins: <catalog classes the task is exposed to | N/A: trivial>
 2 runtime model: <changed X -> observed by Y -> re-renders Z | N/A>
 4 decommission:  <superseded symbols grepped, 0 hits | deferred: sym — reason | N/A>
 5 build+static:  <exact command> -> <pass | fail: ... | no static checks — reported>
@@ -754,6 +757,283 @@ also folds into a public spelling (a domain vs a public org name) refuses every 
 the narrower private form instead. A new private
 project starts by adding its names (repo, branches, hosts, people) to that file. Once (2026-10-06) a private branch name reached that history through two test
 fixtures, and it stays there.
+
+## Sin catalog — code that works and should not exist
+
+Read before planning (§3) and again before judging a finding (§6). A **bug** is a wrong output: a
+test or a glance catches it. A **sin** is the lazy or showy path whose output is right — the tests
+stay silent, and the user pays in CPU, memory, latency, a lost control, or the next reader's time.
+The candidate test: I saved my own effort at the machine's or the user's expense — produced more
+than needed and threw the rest away, rebuilt something unchanged every frame, kept a second copy
+of a truth (a hardcode beside the theme counts), or added an entity "just in case" that now costs
+synchronisation. Every class below happened in a real codebase; the examples are generalised.
+
+**The audit question over all of it:** take away, in thought, the whole mechanism, then each flag,
+lock, cache, timer and branch. Which requirement of the task stops holding, on a concrete scenario,
+at the frequency it really happens and with its real effect on the user? None → delete it. Needed
+but heavy → rewrite it simpler, in the project's own style. A project's own sin log, when its repo
+file names one, keeps that codebase's measured cases and where each class lives there; the classes
+themselves are here.
+
+### Goal over the formal action
+
+- **The action done, the goal missed.** "Raised the reader's priority" — above whom? The workers it
+  competes with already had the same one. Done means the behaviour the user needs, reached among
+  the real neighbouring mechanisms on the whole path to the consumer; a call that exists, its name
+  and a "done" report prove nothing. For a user-facing result the check is what they see, or what
+  is left behind (an order still resting after its move was refused), after my "done".
+- **"Why?" is asked from the task's end goal, never from the code's own purpose.** "To reconnect"
+  does not explain why passing a setting tears the session down when the other side accepts the
+  value live. First the action's right to exist, then its correctness; green tests of an internal
+  mechanism do not prove it is needed. A developer who has explained the goal owes no longer prompt.
+- **A fixed source, then the old wrong value preserved by a wrapper.** Before a compatibility layer
+  keeps the old number alive, ask why the formula was written as it is — `max(floor, computed)`
+  already gave the right result once the data was right (§1 "why was this line written").
+- **The literal reading over the meaning.** "Why two identical functions?" asks to remove a
+  duplicated algorithm, not to reach one function. Weigh the readings against the goal; when the
+  literal one degrades the target result, revise the reading — never defend the regression.
+
+### Treating problems nobody proved
+
+- **"Could theoretically" → a flag, lock, state, gate or timeout.** Only a proven scenario earns a
+  fix: which input arrives, which branch takes it, which field changes, what harm is observed. "A
+  real possible problem" almost always names an imagined one (§6's three answers).
+- **The protection creates its own failure.** A guard owes the threat's probability AND the list of
+  failures it causes itself. Strict validation behind an authenticated transport (garbage gets
+  through ~2⁻³² per packet) rejected a legitimate NaN from 0/0, so the whole patch was dropped,
+  repaired, re-sent with the same NaN — a repair loop forever.
+- **A barrier took a control away.** An abort guarding a boundary that existing tokens already held
+  removed exactly the button the user needs in the emergency state (a hung worker). A behavioural
+  regression for the user stops any "improvement", however right it sounds.
+- **Polishing what production lived with for years.** Years without a complaint are a contract.
+  Cosmetics bought with a call and a linear scan on every draw and hit-test is a regression.
+- **A threat model nobody built.** Anti-replay against an on-path attacker who could simply drop all
+  traffic — and it dropped reordered packets carrying useful load. First: who attacks, what can they
+  do, why is that worse than a plain drop.
+- **Requirements from an environment the product does not serve.** A link nobody can work over
+  does not dictate timeouts; degradation there is normal, not a bug.
+- **The cost of the error sets the precision.** A race with two honest outcomes — an extra re-read
+  of a list, two identical notifications, a label that shows the neighbour value for a frame, stale
+  rows the next periodic reconciliation removes — is not fixed with a new machine. Precision is owed
+  where the error hits someone else's object (a "remove" click on an address a new object now
+  holds: check the key AND the unique id) or breaks a limit the user set explicitly ("one order per
+  market": claim it atomically before placing). Before guarding, price the error: what the user
+  loses, how often, and what the next step repairs anyway. Precision finer than the next step can
+  use is waste (an exact price-and-time pair under a lock, for an order that takes hundreds of
+  milliseconds to reach the venue); the same data may owe a display and an automatic action
+  different freshness (a headline still worth reading at 11 s is too old to trade on at 10 s); a
+  cheap retry is kept per item, so one "already done" answer in a shared batch cannot starve the rest.
+
+### Plausible instead of verified
+
+- **A mechanism invented to fit a correct conclusion.** "It fires before the filters, so it sounds
+  even when a filter rejects" — the conclusion held, the mechanism was false (independence on
+  another axis, not order). The explanation that suggests itself is checked twice: it was fitted to
+  the answer, not read from the code. The same holds for a verdict reached by name association.
+- **The spec or the label taken on faith.** A literally executed approved spec broke a transport
+  contract for every consumer. "Why" is asked of every new method, field or move, specified or not;
+  anything outside the task's layer (transport, handshake, global tokens, init order) is a stop and
+  a question to the owner before code.
+- **"No analog exists" — searched at the wrong level.** The reference is the library AND the
+  application built on it; one unsuitable candidate proves nothing about the rest of the codebase.
+- **A description taken for the code.** A post, a design note or a comment saying the code "already
+  does X" is not evidence that it does; open the code.
+- **A canon moved by its name, not by its decision table.** Threshold, quorum, cooldown and sample
+  must match, not the title: a liveness detector "ported" with 25 s → 8 s and a quorum replaced by
+  "the quietest shard" dropped every live connection all night. Pressure to be quick is no licence
+  to graft half a canon onto the old structure.
+- **Order of argument evaluation assumed.** Many languages and compilers do not fix it: two reads
+  that advance one stream, passed as two arguments, swapped on another compiler. Order-dependent
+  calls go in separate statements.
+
+### Symptom instead of root
+
+- **The fix at the place the bug shows, not at the broken precondition.** When production code looks
+  strange, restore its invariant first — often a one-line seed of a counter — and only then decide.
+- **Hooks multiplied where the error is visible.** Work back from the result: the minimal fact →
+  where it first becomes complete → who already owns that point. A fact dragged to its consumers and
+  guarded against staleness means the solution was built from convenient call sites.
+- **A perf fix proven on one caller.** A green A/B of one caller is not a general improvement: a
+  symmetric control case, the same build profile for baseline and candidate, the neighbouring loads.
+- **A green test that legalised the patch.** A test asserting the wrong fix's behaviour is the same
+  sin as the patch.
+- **A guard on the wrong value breaks recovery.** Applied ≠ expected: a freshness guard keyed on the
+  last APPLIED sequence drops the recovery snapshot that legitimately arrives after the diffs. Every
+  guard is run on the recovery scenario, not only the happy path.
+- **One label glued different failures.** Errors merge only when they share one proven recovery and
+  the next request really changes; otherwise the same forbidden request repeats, and an amend path's
+  shared fallback cancels a live order.
+- **The feature switched off instead of repaired.** Disabling a feature or a compiler pass is only a
+  temporary emergency measure. The repair reproduces each failure with it on, fixes the first broken
+  invariants, and proves with a sentinel that it is not a hidden no-op.
+- **A regression admitted and shipped as done.** "The cost of safety" is still a regression: restore
+  the working path, name the remaining defect, never bend the acceptance criterion to the code.
+
+### New machines and second truths
+
+- **A list + a lock + helpers where a range carries the meaning.** Monotonic ids of one window are a
+  first/last pair. The chain new structure → its lock → its helpers → an audit fixing the structure's
+  own bugs is a new dump on top of the old one: the compact data model first, code after.
+- **The "almost ready" state.** A layer waiting for a neighbour's proof after the fact. A proof goes
+  inside the packet or event itself.
+- **Slots and two-phase protocols where production wrote directly** under an existing lock for
+  years. A race with two honest outcomes is not repaired with a new automaton.
+- **An enum or record over the same scatter.** If the field combinations merely moved into
+  `State.field`, the sin got longer; only a model where they collapse into explicit states shortens it.
+- **A rare tail bloated a shared hot entity.** Fields and an exactly-once machine added to the event
+  record of every producer for one source's bookkeeping, while the side effect had an owner. A
+  specific effect stays with its handler; a shared hot model grows only by semantics all its users need.
+- **A second store beside the canonical state** — a map of what already lives on the object:
+  double-apply, rebuilds, and "who is the source of truth"; the consumer joins two maps.
+- **A cache plus publishing methods instead of one validity flag.** "Do not hand it out until it was
+  computed once" is one value plus `is_calculated`.
+- **A second copy of state for bookkeeping.** An event carries facts; the owner judges them.
+- **Produced twice, half thrown away** — a final state built in the loop and again in a finaliser; a
+  whole area drawn every frame and then clipped to the visible window. After writing: what of the
+  produced is discarded?
+- **Two entities "just in case".** Two caps on one question (keep 4000, draw 500) forced a sort of the
+  whole list on every update; one cap on a ring, where the old falls out by itself, is the model.
+- **Corpses.** Grep every new public name: declaration plus definition and nothing else is dead on
+  arrival — a validation nobody runs, a container without its promised atomicity, an assert-only
+  constant with no assert.
+
+### Hot path
+
+Hot = more than once per 100 ms in total (a tick, a frame, an order update, a drain). Cold (init,
+save, logging) is written for readability, not speed.
+
+- **Zero work costs zero.** An empty input exits before the first allocation, copy, lock, query or
+  serialisation: a 300 ms job that allocated, locked and copied an empty queue before checking it.
+- **Under a lock, only the insertion.** Computation outside the critical section; a cheap dirty hint
+  checked before the lock — a hundred workers locking to look at an empty queue fight the writer.
+- **The cost of CoW / `Arc` is paid on the NEXT mutation.** A cheap snapshot pins the refcount, and
+  the next write deep-clones the whole container. Two-minute greps: who else holds it, who else writes it.
+- **A pattern not carried through the whole path** — a sectioned wire with a monolithic build: a
+  cheap judge followed by a full rebuild on every change.
+- **A heavy call in a hot path → the project's canon, not a cache** — a timezone conversion through
+  the system API on every tick, where the canon computes the offset once per cycle.
+- **The cost of delegation** — one shared algorithm behind a wrapper still adds a jump per call; check
+  the caller's machine code in the target profile. `inline` and green tests prove nothing about it.
+- **Safety layers add up.** Full validation, then a second pass, then a lenient fallback parser: the
+  success path costs the whole chain. The repair is to check while parsing, in one pass, and to
+  measure the whole route with its fallback — deleting a check mechanically can break safety, and
+  a new "small inputs go the old way" fork only hides the overhead.
+- **Per-byte stream reads in a hot codec** — walk the buffer with a pointer.
+- **The hot path reaches the outside world** — a render that reads the file system for a dropdown.
+- **An own protection over the dependency's built-in one** — a staggered start "against a burst"
+  where the transport already retries and rotates: the user pays the slow start, every time.
+- **A notify that wakes everything, a timer pulse "to be safe"** — §2: name the changed input and its
+  consumer before any notify; a dirty flag means "this render is stale against this input".
+
+### Precedent before invention
+
+- **The average-ward solution.** Familiar tricks assembled without deriving the minimal actions:
+  an extra runtime to probe one port, an exact OS version constant, a guessed disk margin, a new
+  connection per command, a server fingerprint checked against itself. Working pieces do not prove
+  they are needed; a simplification pass checks their form, not their right to exist.
+- **A ritual "as usual" with no practical meaning.** Showing a user a key fingerprint and "Trust?"
+  when they have no reference and no way to check it. Never hand the user a decision without the
+  data and a way to choose.
+- **A hand-written utility beside a linked library that has it** (§3) — what does production use
+  today; grep the linked libraries; no speed claim without a measurement.
+- **A foreign form beside an analog.** A variation is a copy of the neighbour's form with the one
+  difference the need demands.
+- **N prompts instead of one required read.** Not reconstructing the existing path (action →
+  invalidation → re-read → delivery) produced fake values, a new channel, a new flag. If the user has
+  to ask "did you read it?" the research failed: roll back the speculative edits and close the path.
+- **A lifecycle rewritten for one setting.** A thread created suspended and started by hand inside
+  its constructor ran a half-built object. For a local setting: open two analogs and the
+  dependency's implementation, then change the narrowest point.
+- **A function that makes its caller compute its arguments** — a seven-argument factory where the
+  constructor could derive them; bool → string → bool across one call is a stop sign.
+- **A towel of copies before a closure** — eighteen field copies where the closure could own the command.
+
+### Removal and refactor
+
+- **The carrier carried payload.** Before removing a mechanism, list what it did on the side
+  (immediate busy indication, a repair request, a freshness judge) and move each onto a production
+  mechanism as its own step — or it is cut silently and returns as "a regression from nowhere".
+- **A refactor of form broke the machine effect.** First the table: who writes each field, where,
+  when, and who reads it; then the reduction. The observable behaviour is the contract.
+- **Review oscillation is an argument about weights.** When two audits swap positions, stop
+  re-summing: a fixed order decides — not below the production bar → no new entities → minimal diff.
+  A one-time saving of developer effort never buys a breach of that order.
+- **"Align the forms" cemented a mechanism nobody needed.** Before making two implementations
+  symmetric, check each one's right to exist.
+
+### Roles, layers and API
+
+- **"Code in file X" ≠ "runs in role X".** A gate added on a path that executes only in the other role
+  is dead on both sides: start a caller inventory with the role it runs in.
+- **Hidden from the API, kept in the core.** The model is fixed, not the visibility; look one level
+  below the API surface.
+- **A byte match is not an architecture match.** Count the locks on the hot path, compare with the
+  reference, and say why they differ.
+- **Internal scaffolding leaks outward.** A UI reads ready state and sends intents; wire structures,
+  internal mutable state and blocking calls belong to a diagnostic layer.
+
+### Structural and algorithmic classics
+
+- A god object — orchestration, lifecycles, foreign API specifics, config and dead code in one class.
+- A subsystem spread over six files for a simple action (a class hierarchy and a DAG planner for one
+  request and a loop); a linear process coordinated through database inserts and triggers, with
+  nested data windows fetched independently (fifteen jobs where one covers them).
+- A subsystem duplicated in two modules with diverging copies; a double recalculation (a trigger
+  plus an explicit call after commit).
+- A push signal wired only into a log while polling does the work; extra synchronisation over a
+  thread-safe container (a queue with a semaphore plus an own event: a race between push and reset).
+- A subsystem that silently does nothing (a GET on a POST endpoint, always 405, masked by real traffic).
+- Dead code shipped beside live code; defensive re-sanitising in every function instead of one
+  contract at the boundary; a foreign language's patterns imported without need; decomposition by
+  technology instead of responsibility (adding a source touches sixteen places).
+- One field mentioned five times in CRUD boilerplate; a database round-trip per row; data reloaded
+  that the parameters already carry, or one object loaded twice (once for the log, once for the
+  work); one filter run two or three times per pass.
+- "LRU" that evicts an arbitrary element; FIFO as a map plus an O(N) minimum search beside the right
+  primitive; O(n²) string building; a heap string as a map key where an integer fits; a conversion
+  chain twenty times slower than the direct accessor; an unbounded backoff that blocks a thread.
+- A "ring" that is a vector with a front drain — megabytes moved per shift, and a consumer that
+  addresses by position falls back to a full rebuild; it hides until the buffer first fills.
+- State inferred from a disappearance plus a grace timer instead of the flag the source already sends.
+
+### Documents
+
+- Line numbers rot silently and fake rigour — names instead of addresses, a file name once.
+- Meta-talk about the document, a table of coordinates instead of meaning (a cell that can only say
+  where something lives is a column too many).
+- A structural contradiction — "the single chain" followed by "three paths outside it": one honest
+  map, "the main route + N detours".
+- A document with an invented mechanism is worse than no document (the plausible-instead-of-verified
+  class above).
+
+### How review fails — mine of the findings, and the reviewers' of the code
+
+- **Everything approved on one part's justification.** Each part of the diff owes its own reason.
+- **A locally convincing repair without the system model.** Before choosing a fix: inputs → state and
+  ownership → every affected call → the observable result; decide the contract and who depends on
+  each old outcome. Weigh a fix, a simplification and keeping the behaviour against each other,
+  CPU, memory and failure paths included. Consumers are read even when they may not be changed; an
+  unverified essential link blocks the edit rather than becoming "no impact".
+- **Reasoning about frequency or cost from the code** — five rounds of guesses that one counter
+  settled in one run (§1's gate: measure).
+- **State preserved across a context change nobody needs.** Before carrying a screen through a
+  switch, ask whether the user needs that screen in the new context — closing it, and loading fresh
+  on the next open, is often the whole fix. An accident of old code is not a requirement.
+- **"A guard exists" ≠ "recovery happens"** — trace each guard's preconditions.
+- **Devil's advocate inside a false frame is worth zero.** Break the frame first ("does this layer do
+  that at all?" — one grep of the callers); then refute the consequences.
+- **A finding on dead code or on a one-day-old feature** — callers of every name, `git log -S` for age.
+- **Padding.** Re-opened documented issues, cold-path cosmetics beside hot problems, a line written to
+  fill the report: two proven facts beat ten associations. "Needs checking X" where one grep answers
+  is parked work (§10's hand-back rule).
+- **Incomplete research presented as proof that new code is needed** — one unsuitable option does not
+  show that nothing in the codebase fits.
+- **An inefficiency seen, then hidden behind a log level.** Update the state always; log the first or
+  the changed value. Both steps are owed: every analog searched, and the best user-facing meaning
+  derived even when no analog exists.
+- **A verifier that trusts without a spot-check; an audit against the author's own journal.** "Marked
+  NOT-A-FINDING by the author" and "matches the canon" in a comment are opened and compared line by
+  line; the author is the worst auditor of their own code.
 
 ## The principle over all of it
 

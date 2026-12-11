@@ -30,6 +30,12 @@ For every type the change introduces or widens:
   loosened — then a match arm, a default, or a serializer that silently keeps the old assumption.
 - **Ownership and lifetime shape.** A shared handle where an owned value was meant, a clone that
   makes two sources of truth out of one.
+- **A new name over the same scatter.** An enum or record that only moved the old field
+  combinations under `State.field` without collapsing them into explicit states; an "almost ready"
+  state that waits for another layer's proof instead of carrying the proof in the event itself.
+- **The wrong primitive.** A "ring" that is a vector drained from the front, a "LRU" that evicts an
+  arbitrary entry, a FIFO built as a map with a minimum search, a heap string as a key where an
+  integer fits — the name promises a shape the type does not have.
 
 Report the type and the state it should not be able to reach, at the line that defines it.
 

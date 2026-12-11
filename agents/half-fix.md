@@ -30,7 +30,24 @@ For every behavior the change claims to fix or add, ask what the fix left behind
 - **prose that no longer matches the code** — a doc comment describing the previous behavior, a
   comment explaining a branch that moved, a name promising what the body stopped doing, a README
   or config sample still showing the old key. Nothing compiles a comment, so a stale one survives
-  every gate and misleads the next reader with full authority.
+  every gate and misleads the next reader with full authority. Worse still: a comment or doc that
+  explains a mechanism the code does not have (a plausible order of calls that is not the real
+  one), one that cites "the canon" or "already done" without the code doing it, and line numbers
+  in prose that have already drifted.
+
+- **the fix at the symptom, not the precondition** — the place where the bug shows was rewritten
+  while the broken invariant upstream (a counter's seed, a field never filled) stays broken; or
+  hooks added at every place the error became visible instead of the one point where the fact
+  first becomes complete.
+- **the patch made official** — a test rewritten to assert the patch's behaviour instead of the
+  original meaning; a feature or optimisation switched off so the failing path stops running; a
+  regression kept and labelled "the cost of safety".
+- **the old wrong value preserved** — a source fixed, then a wrapper that hands consumers the old
+  wrong number "for compatibility".
+- **the carrier's payload dropped** — a removed mechanism did something on the side (a busy
+  indication, a repair request, a freshness judge) and nothing took that job over.
+- **forms aligned, need never asked** — two implementations made symmetric where one of them
+  should not exist at all.
 
 Anything whose comment or name promises more than its body delivers is a finding.
 

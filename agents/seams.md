@@ -26,6 +26,13 @@ For each seam, state the guarantee each side relies on, then look for where it l
   itself: is it atomic (temp + rename), and what does a truncated, empty, or hand-edited file do
   on the next read? A parse failure must not become a silent reset of user data.
 
+- **the API boundary** — hidden from the API but kept in the core (the model unchanged, only its
+  visibility); internal scaffolding leaking outward (a caller made to pass internal mutable state,
+  parse wire structures, or block where the source is event-driven).
+- **cost carried across** — a copy-on-write snapshot that pins a refcount so the next mutation
+  deep-clones the container; a sectioned wire feeding a monolithic rebuild; a hot path reaching the
+  file system or network; more locks on the hot path than the reference has, with no reason given.
+
 Report the seam and the lapsed guarantee at a concrete line on one side of it.
 
 ## Known false alarms

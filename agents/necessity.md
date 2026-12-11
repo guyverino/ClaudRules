@@ -42,9 +42,37 @@ None → it is a finding. Two parts that are needed only because of each other �
   is already given; a value converted bool→string→bool across one call.
 - **zero work that costs** — a path that allocates, locks or copies before asking whether there is
   anything to process.
+- **the protection that prices nothing** — a guard with no stated probability of its threat, one
+  that causes a failure of its own (rejects a legitimate value, removes a control the user needs
+  in the emergency state), a threat model nobody built, or an own protection over a dependency's
+  built-in retry. Report the guard together with the failure it creates.
+- **the rare tail in a shared hot entity** — fields or an exactly-once machine added to a record
+  every producer pays for, for one source's need, while the effect already had an owner.
+- **the almost-ready state and the new automaton** — a layer waiting for a neighbour's proof after
+  the fact; slots, masks or a two-phase protocol where existing code wrote directly under an
+  existing lock; a race with two honest outcomes "repaired" with new machinery.
+- **a cache plus publish methods for "not computed yet"** — one value plus a validity flag does it.
+- **the average-ward assembly** — familiar pieces not derived from the task: an extra runtime for
+  one probe, guessed constants, a reconnect per command, a value checked against itself, a ritual
+  confirmation the user has no way to judge.
+- **the old wrong value preserved by a wrapper**, and **polish of long-stable behaviour** bought
+  with work on every draw, tick or hit-test.
 
-If the repo file names a sin log for the project, its classes are your calibration: a shape that
-matches one of them is reported unless one of the checks below refutes it.
+- **hot-path cost nobody priced** — on a path that runs more than once per 100 ms: a wrapper that
+  adds a jump to every call, validation + a second pass + a lenient fallback where one pass can
+  check while it parses (removing a check outright may break safety — the finding is the doubled
+  route, not the check), per-byte stream reads, a system call per tick where the project computes
+  once per cycle, a perf claim proven on a single caller.
+- **requirements nobody has** — behaviour built for an environment the product does not serve, or a
+  literal reading of the request that degrades the result it asked for.
+- **structural sprawl** — a subsystem spread over many files or a planner for one linear action, a
+  duplicated subsystem, a database round-trip per row, the same filter run twice per pass, data
+  reloaded that the arguments already carry.
+
+**Calibration.** Your sin catalog is the `## Sin catalog` section of
+`{{CLAUDE_HOME}}\CLAUDE.md` — read the groups that match the change before judging it.
+When the repo file names a project sin log, its cases show where those classes live in this
+codebase. A shape that matches a class is reported unless one of the checks below refutes it.
 
 ## Known false alarms
 

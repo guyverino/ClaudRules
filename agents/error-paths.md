@@ -26,6 +26,15 @@ nothing goes wrong.
   consumer; a receiver that drops messages on a full buffer.
 - **cancellation and shutdown** — work in flight when the owner is dropped: does it finish, get
   cancelled, or leak? Is a half-written side effect left behind?
+- **the critical section** — computation or generation inside it where only the insertion belongs;
+  a lock taken to look at a queue that a cheap dirty hint could show empty; allocation, copying or
+  locking before the check that there is anything to do.
+- **retries** — a backoff with no attempt limit in one thread, so one dead task blocks every task
+  behind it.
+- **a protection that creates the failure** — strict validation that rejects a legitimate value
+  (a NaN from 0/0) and turns into a drop → repair → same value loop.
+- **evaluation order** — two order-dependent calls (two reads advancing one stream) passed as
+  arguments of one call: many languages and compilers do not fix their order.
 
 Be concrete about the interleaving: name the two points that can run in the wrong order. A race
 you cannot name a schedule for is not a finding.
@@ -37,7 +46,10 @@ the check named; if the check holds, there is no finding — if it fails, report
 
 - **Transient race.** Name the two threads or tasks that touch the state, and show the bad
   interleaving outlives the next tick or read. State with a single owner, a reentrant lock, or a
-  window the next pass repairs is not a defect.
+  window the next pass repairs is not a defect. The cost of the error sets the precision: two
+  honest outcomes (an extra re-read, a duplicate notification) are not a finding, while a race
+  that acts on another object (a stale address now held by a new one) or breaks a limit the user
+  set explicitly (one order per market) is.
 - **Unsized cost.** A loop, lock, copy or query is a finding only with its real size and how often
   it runs (per frame, per request, once per start). "Could be large" is not a size.
 - **Chosen failure direction.** A duplicate instead of a miss, a warning instead of silence, or a
