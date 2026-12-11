@@ -93,8 +93,19 @@ The order is silent-first: a signature break is compiler-adjacent and loud, a ro
 silent forever. **The slot stays one**: adding angles to this list widens the *choice*, never the
 count — two candidates matching means I take the earlier bullet and say so.
 
+**One exception, read off the record — the overrun (R11).** The §0 line of a feature, refactor or
+bug carries a size budget, `объём ≈N файлов` (`budget ≈N files`): the code files I expect to
+touch, tests and docs aside, guessed from the §1 read. When the code files written pass **twice**
+that budget (and 3), `necessity` runs on top of the row, whatever took the slot. A change that
+outgrew its plan is the shape of armor against the improbable — 374 lines across 20 files where
+30 across 7 did the job — and on a wide diff some defect angle always matches first, so through
+the slot alone `necessity` never reaches it. A bigger budget mid-task is a re-stated class line,
+in either form, that says what grew and why (the checker reads the last budget stated on any class
+line); raising it silently to dodge the angle is the skipped gate. Locale, config and lock files
+are data, not code, and do not count against it.
+
 I say the class AND its row in one line before I start — `feature → 3 agents (flow · half-fix +
-external data) · drive the panel live · delta if the fixes span 3+ files` — **as the very first
+external data) · drive the panel live · delta if the fixes span 3+ files · объём ≈4 файла` — **as the very first
 text of the task** (the transcript keeps only the first text block, R6). **Test `small` first**,
 against its list, before reaching for a heavier class (R3). Two classes are **never** reachable
 through that test, however small the diff: a **bug / regression** owes §1's repro first, and
@@ -150,6 +161,17 @@ After the answers, **I decide alone** and write each decision into §10 (`реш
 false, or a fork appeared that the first round could not see — and it says what changed. No third.
 A confirmation before an irreversible outward action (a deploy, a push, a merge — the rules that
 already demand one) is not an understanding round and is not counted against it.
+
+**Hyperbole is not an instruction.** A line the developer said to make a point in an argument —
+an exaggeration, sarcasm, "just copy it and change the URL" — is not a method and not a rule.
+Before such a line goes anywhere durable (the repo's docs, a rule file, memory), I check that it
+was a decision: one that reads as an exaggeration is quoted back and asked about, never written
+down as policy.
+
+**The rework stop.** The developer's second correction of the same feature means my reading was
+wrong, not the last patch. Before a third patch I re-state `Понял так:` with what the corrections
+taught — the goal they reveal, not the next tweak — and if that leaves a fork, it is the second
+round above. Eighteen patches on a misread goal is a thirty-hour feature.
 
 🚩 **Gate:** a research task, a feature or a refactor with no question asked and no `Понял так:`
 line is a skipped stage — the checker warns on it (research = 15+ tool calls that wrote nothing),
@@ -211,6 +233,24 @@ receipt of an orchestrate task adds one line: `0.7 workers: <part — model — 
 Read the actual source (including vendored/forked deps, not from memory), the logs, or add a
 counter and run.
 
+- **"Read in full" is a claim about the record.** I say I read a file whole only when a Read of
+  it without `offset`/`limit` came back untruncated — Read stops at 2000 lines by default, and
+  past that it is a part whatever the call looked like. A grep, a `Select-String`, a script that
+  loaded the file and printed the matching pieces, or a remembered copy is a search, not a read:
+  I say which lines I read. The checker WARNs on a full-read claim about a file with no such Read.
+- **Why was this line written?** Before changing or deleting an existing condition, flag, timer
+  or formula I open the commit that introduced it (`git log -L :<fn>:<file>`, `git blame`,
+  `git log -S`) and state its purpose in one line. A ready flag that does exactly what the task
+  needs, seen in the first search and set aside, is the case this catches: rejecting it takes
+  that line plus §3's concrete obstacle.
+- **An absurd number is a lead, not a footnote.** A value orders of magnitude off what the domain
+  allows — a 53-hour data lag, a 10-minute wait beside a 3-second timer, a size a thousand times
+  the usual — is investigated now, inside this task: it is most often the cause I am looking for.
+  "A separate question" is allowed only after I have said what produces the number.
+- **A generalization carries its count.** "On every X / always / never" is written as "on n of N
+  checked", with the N. How often a thing is mentioned in a source — a chat, a log, an issue list —
+  is not its share in reality: the loud case is the one people talk about.
+
 🚩 **Gate (parallel work — repos with other contributors only):** the same thing must not be
 built twice. The test for "other contributors" is the record, not a setting: the SessionStart
 hook prints `PARALLEL WORK: n commit(s) by others … · open PRs: m` whenever anyone else has landed
@@ -247,7 +287,19 @@ fix. A periodic "just refresh" is not an invalidation model. Rework it.
 
 Which files, which existing component I reuse, where it goes through the shared theme/config.
 Split new code into modules up front rather than growing one file; follow the repo's established
-module/panel pattern, don't invent a parallel one.
+module/panel pattern, don't invent a parallel one. The plan states its size — the code files I
+expect to touch — and that number is the `объём ≈N файлов` of the §0 line, which §0's overrun
+exception reads.
+
+🚩 **Gate (four questions at a fork):** before I pick a fix or a mechanism I answer four questions
+in writing, each with a file:line, a commit or a number. **Why was the code I am changing
+written** (§1). **Two analogs** — where the codebase, or the application above the library,
+already solves this; "none" only after a search at that level, and one candidate that did not fit
+proves nothing about the rest. **If I revert it, does the problem go away** — for a bug the cause
+is proven by removing it, for a guard the scenario that fails without it is named. **How do the
+siblings do it** — the other engines, panels or backends with the same job. An agent does not ask
+itself these; the answers are what turns "plausible" into "checked", and an answer I cannot give
+is the read I still owe.
 
 🚩 **Gate:** about to hand-roll something the framework/component library already provides → stop,
 use or extend the existing one. The same holds one level out: before writing a non-trivial tool
@@ -290,6 +342,12 @@ The five that bite silently (the shapes are generic; the project file names its 
   against a real old file, not a freshly written one.
 - Never edit from a remembered copy: if a build or a formatter ran since I read the file, re-read
   the region before editing it.
+
+**A rewritten document loses facts silently.** Condensing or restyling prose — a doc, a rule file,
+a README — takes the code map out with the padding. Before handing such a rewrite over I run
+`node "{{CLAUDE_HOME}}\pipeline\doc-facts.js" <file>` (against `HEAD`; `<old> <new>` for
+two files): it lists every code span, link, path and identifier the new text lost. Each one is put
+back or named in §10 as dropped on purpose.
 
 🚩 **Gate (no edit under a running build):** a build reads each crate's sources only when it
 reaches that crate, so an edit made while a build of the same tree runs — a backgrounded one
@@ -583,7 +641,7 @@ Class + recipe: <what I stated at §0>
 2 runtime model: <changed X -> observed by Y -> re-renders Z | N/A>
 4 decommission:  <superseded symbols grepped, 0 hits | deferred: sym — reason | N/A>
 5 build+static:  <exact command> -> <pass | fail: ... | no static checks — reported>
-6 review:        <N agents · angles fired · conditional: <which | none added: trigger I checked + why not>>
+6 review:        <N agents · angles fired · conditional: <which | none added: trigger I checked + why not>> · overrun: <n of budget N files — within | necessity ran | N/A: no code>
   findings:      <n: n fixed / n refuted / n pre-existing named | 0 findings> · verify-finding <n dropped | N/A: ≤5>
   refuted:       <file:line — why it doesn't hold | none>
   docs checked:  <library/protocol + what I verified | none needed>
@@ -596,6 +654,11 @@ Deviation from the §0 recipe: <none | ...>
 
 A skipped gate goes in as SKIPPED with a reason — a skip I don't write down is a lie. Filling a
 line with a claim I didn't perform is worse; every line names a concrete artifact.
+
+**No hand-back tail.** The message does not end on "worth checking X" / "стоит проверить X" or a
+list of what is left for the developer to look into. A check one tool call away is done before
+the message; one I cannot do this session goes in on its line as SKIPPED or NOT VERIFIED LIVE with
+the environmental reason. The checker WARNs on such a tail in the text the turn ended on.
 
 🚩 **Check (every class but trivial):** the receipt is my own account of myself, so it is not the
 evidence. `~/.claude/pipeline/gate-check.js` reads the session transcript straight from disk and

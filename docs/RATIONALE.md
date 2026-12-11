@@ -138,3 +138,34 @@ path; §6 asks three answers (trigger shown, harm left after recovery, belongs t
 before a finding earns a fix; §0.5 tests the reading against one counterexample. Battery cases:
 `necessity-second-store`, `necessity-corpse`, the control `clean-necessity` — a guard that looks
 defensive and is needed.
+
+## R11 — what the agent claims, checked against what it did (2026-12-11)
+
+A field report from another team that runs coding agents on a large legacy codebase listed the
+failures that cost them most, and set beside these rules, most were already covered: inventing
+instead of searching (§3's existing path first, `necessity`), the symptom fix and the
+compatibility wrapper that preserves a fixed bug (the sin log), the fresh-context audit (§6).
+Six were not, and one of the covered ones turned out to be covered only on paper:
+
+- **Armor against the improbable never met its angle.** Their worst case was 374 lines across 20
+  files guarding against a state change landing in the exact instant of a request; the kept fix
+  was 30 lines across 7. Only `necessity` hunts that shape, and it takes the one conditional slot
+  last. Measured in the ledger from its arrival (2026-11-27) to 2026-12-11: it fired in 2 of 243
+  reviewed tasks against 41 for `seams`, and in 1 of the 108 tasks that touched 6+ files — on a
+  wide diff a defect angle always matches first. → the §0 line of a feature, refactor or bug
+  carries a size budget, and past twice that budget `necessity` runs on top of the row; the
+  checker reads both.
+- **"Read in full" said of a file the agent had searched.** They had to demand a full read eight
+  times in one task. → §1 makes it a claim about the record, and the checker compares a named file
+  with the Reads of it that had no offset and no limit.
+- **The check handed back in the last line** ("worth verifying X") instead of done. → §10 bans the
+  tail; the checker reads the text the turn ended on.
+- **A ready flag seen and set aside; an absurd number filed as "a separate question"; "on every
+  exchange" checked on two; a hyperbole from an argument written into the docs as a method; a
+  rewrite that halved a chapter and dropped its code map; eighteen patches on one feature.** → §1
+  (why was the line written, the absurd number, the count behind a generalization), §3's four
+  questions at a fork, §0.5 (hyperbole, the rework stop), §4 with `doc-facts.js`.
+
+The same pass found the checker's own false alarm: a numbered list of proposals that quoted a
+question («…?») was counted as questions put to the developer. Quotations are now stripped before
+counting, like code spans were.

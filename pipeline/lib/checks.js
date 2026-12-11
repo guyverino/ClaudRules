@@ -2,7 +2,7 @@
 // — this IS the audit; the receipt is the orchestrator's account of itself, the digest is the
 // evidence. One function per gate, all fed the same context, in the order the report prints.
 
-const { CODE_FILE_RE, TEST_OR_DOC_RE, SCRATCH_RE, TEST_RUN_RE, TREE_MOVE_RE, FMT_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, REVIEW_AGENTS, SUPPORT_AGENTS, testTargeted, testKey } = require("./stacks");
+const { withoutQuotes, withoutCodeSpans, BUDGET_RE, CODE_FILE_RE, TEST_OR_DOC_RE, SCRATCH_RE, TEST_RUN_RE, TREE_MOVE_RE, FMT_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, REVIEW_AGENTS, SUPPORT_AGENTS, testTargeted, testKey } = require("./stacks");
 
 // A shell flag decided at digest time on the full command; an older digest lacks the flag, and
 // the (truncated) stored command is judged instead.
@@ -539,6 +539,113 @@ function gateSmall(c) {
   }
 }
 
+// §0's overrun exception (R11): the class line of a feature, refactor or bug carries a size budget,
+// `объём ≈N файлов` / `budget ≈N files` — the code files the plan expects. A change that writes
+// more than twice that grew past its plan, which is the shape of armor against the improbable, and
+// on such a wide diff a defect angle always takes the one conditional slot first: from its arrival
+// (27.11) to 11.12 `necessity` fired in 2 of 243 reviewed tasks against 41 for `seams`, and in 1 of
+// the 108 tasks that touched 6+ files. So past the budget it runs on top of the row.
+const OVERRUN = 2;
+// Data and config files are not the armor either: one UI string is a key in every locale file at
+// once (eight of them in one project), and a lockfile follows any manifest edit.
+const DATA_FILE_RE = /\.(?:ya?ml|json|toml|lock|ini|xml|csv)$/i;
+function gateBudget(c) {
+  if (c.isTrivial) return;
+  // The declared class NAME: the first class word before the arrow. A substring test over the
+  // whole line read "small → bug fix in the debug panel" as a bug; anchoring on the line start
+  // missed a bold `**feature → …**` and a `Класс + рецепт:` prefix.
+  const head = c.cls.split(/→|->/)[0];
+  const first = head.match(/trivial|тривиал|small|мелк|небольш|feature|фич|refactor|рефактор|rename|signature|contract|bug|баг|regression|регресс|perf|behavior|orchestrat|оркестр/i);
+  if (!first || !/^(?:feature|фич|refactor|рефактор|bug|баг|regression|регресс)/i.test(first[0])) return;
+  // Code only, as R5 counts it: a test or a doc beside a change is not the armor this measures.
+  const code = distinctFiles(c.projectWrites.filter((w) => CODE_FILE_RE.test(w.file) && !TEST_OR_DOC_RE.test(w.file) && !DATA_FILE_RE.test(w.file)));
+  if (!code) return;
+  // The digest reads the last budget stated on ANY class line; an older digest has no such field.
+  const fromCls = c.cls.match(BUDGET_RE);
+  const declared = c.d.budget !== undefined ? c.d.budget : fromCls ? Number(fromCls[1]) : null;
+  if (declared === null) {
+    if (!skipDeclared(c.said, "budget|объ[её]м|overrun"))
+      c.lines.push("WARN  s0 - " + code + " code file(s) written and the class line carries no size budget (`объём ≈N файлов`): the overrun check has nothing to compare against");
+    return;
+  }
+  const budget = declared;
+  const ran = c.d.agents.some((a) => a.type === "necessity");
+  if (code > Math.max(OVERRUN * budget, 3) && !ran && !skipDeclared(c.said, "necessity|overrun")) {
+    c.lines.push("WARN  s0 - " + code + " code files written against a budget of " + budget + ": past " + OVERRUN + "x the plan `necessity` runs on top of the row (R11), and it never ran");
+  }
+}
+
+// A template placeholder (`<the one check>`) marks a quoted rule line, not a statement — judged
+// with code spans out, so a `Vec<T>` in backticks does not exempt a real line.
+const isTemplate = (line) => /<[^>]*>/.test(withoutCodeSpans(line));
+
+// §1: "read in full" is a claim about the record. A file named in such a claim needs a Read of it
+// with no offset and no limit; a claim that names no file needs at least one such Read in the task.
+// A scoped claim ("the section … in full", "lines 1–200") names its own scope and is not judged —
+// the record cannot tell where a section ends. A Read without a limit may still have been cut at
+// the tool's line cap; the record keeps no result, so that half stays the rule's, not the script's.
+// A CLAIM is a past act of reading: the Russian past forms, or an English "I / was / have … read".
+// "нужно прочитать целиком" is a plan and "the loader will read the whole config" describes code.
+// (?<!\p{L}) because \b is ASCII-only: "считал" (counted) must not read as "читал".
+const RU_READ = "(?<!\\p{L})(?:прочитал|прочитан|прочёл|прочел|перечитал|дочитал|читал)";
+// Only an adverb may stand between the subject and "read" — "I need to / will / have to read" is
+// a plan. A receipt line drops the subject ("1 ground truth: read x.rs in full"): after a colon.
+const EN_READ = "(?:\\b(?:I|I've|we|we've|was|were|been|has|have|had)\\s+(?:(?:already|just|now|also|fully|carefully|actually|then|first)\\s+)?|:\\s*)read\\b";
+const FULL_READ_RE = new RegExp(
+  "(?:" + RU_READ + "|" + EN_READ + ")[^\\n]{0,60}?(?:целиком|полностью|от начала до конца|\\bin full\\b|\\bwhole\\b|\\bentire(?:ly)?\\b|cover to cover|end to end)" +
+    "|(?:целиком|полностью)[^\\n]{0,20}?" + RU_READ,
+  "iu"
+);
+// An admission is the disclosure the rule asks for: negation before the verb, or after it
+// ("прочитан не целиком"), or an English "could not / not in full".
+const NEGATED_RE = /(?:^|[\s(])(?:не|ни)\s+(?:\S+\s+)?(?:прочит|прочел|прочёл|читал)|(?:^|[\s(])не\s+(?:целиком|полностью|до конца)|\b(?:not|never|didn't|did not|haven't|have not|wasn't|couldn't|could not|can't|cannot|unable to)\s+(?:\S+\s+){0,2}read\b|\bnot\s+(?:in full|entirely|the whole)\b/i;
+const SCOPED_RE = /(?:раздел|секци|глав|строк|section|chapter|\blines?\s*\d|§)/i;
+// \p{L}, not \w: a Cyrillic file name is as common here as a Latin one.
+const FILE_NAME_RE = /[\p{L}\p{N}_.-]+\.(?:md|rs|js|ts|tsx|toml|json|ya?ml|txt|log|py|ps1|sh|html|css|go|java|cs|cpp|h|pdf|ipynb)\b/giu;
+const baseName = (f) => String(f || "").split(/[\\/]/).pop().toLowerCase();
+function gateReadClaims(c) {
+  const full = new Set((c.d.reads || []).filter((r) => !r.partial).map((r) => baseName(r.file)));
+  const missing = new Set();
+  for (const raw of c.said.split("\n")) {
+    if (isTemplate(raw)) continue;
+    // Quotations out (a quoted claim claims nothing), but backticks only unwrapped: the usual
+    // spelling of a claim is "прочитал `spec.md` целиком", and stripping the span lost the name.
+    const line = withoutQuotes(raw).replace(/`/g, "");
+    if (!FULL_READ_RE.test(line) || NEGATED_RE.test(line) || SCOPED_RE.test(line)) continue;
+    const named = line.match(FILE_NAME_RE) || [];
+    if (named.length) {
+      for (const n of named) if (!full.has(n.toLowerCase())) missing.add(n);
+    } else if (!full.size) {
+      missing.add("(no file named)");
+    }
+  }
+  if (missing.size) {
+    c.lines.push("WARN  s1 - a full read is claimed of " + [...missing].join(", ") + ", yet the record has no Read of it without offset/limit: say which lines were read");
+  }
+}
+
+// §10: the completion message does not end by handing a check back ("стоит проверить X", "worth
+// verifying"). Judged on the text the turn ENDED on, so a by-hand digest — taken before that text
+// exists — never sees it; the Stop hook does. A line that already declares the gap the way §7 and
+// §10 ask (NOT VERIFIED LIVE … would need, SKIPPED: reason) is the honest form, not the tail.
+// The advisory modals only: a plain "можно посмотреть в отчёте" is a pointer, and "нужно
+// проверить" is as often a statement of what the code does as a hand-back.
+const TAIL_RE = /(?:стоит|стоило бы|рекомендую|советую|следует|имеет смысл|нужно бы|надо бы|не помешает|желательно)\s+(?:(?:бы|ещё|еще|дополнительно|отдельно)\s+)*(?:пере)?(?:проверить|посмотреть|убедиться|протестировать|прогнать)|\b(?:worth|recommend)\s+(?:checking|verifying|testing|looking into)|\byou (?:may|might|should) (?:want to )?(?:check|verify|test|confirm)\b|\bshould (?:still )?be (?:double-)?(?:checked|verified|tested)\b|\bremains? to be (?:checked|verified|tested)\b/i;
+const DECLARED_GAP_RE = /NOT VERIFIED|would need|SKIPPED\s*:|ПРОПУЩЕНО\s*:|N\/A\s*:/;
+function gateTail(c) {
+  const hit = String(c.d.lastText || "")
+    .split("\n")
+    .filter((l) => !isTemplate(l) && !DECLARED_GAP_RE.test(l))
+    .map((l) => withoutQuotes(withoutCodeSpans(l)))
+    .find((l) => TAIL_RE.test(l));
+  if (hit) {
+    // The words around the match, not the line's start: the phrase sits mid-line as often as not.
+    const at = hit.search(TAIL_RE);
+    const around = hit.slice(Math.max(0, at - 20), at + 60).trim();
+    c.lines.push("WARN  s10 - the final message hands a check back (\"" + around + "\"): run it, or declare it on its line as SKIPPED / NOT VERIFIED LIVE with the reason");
+  }
+}
+
 // §0.7 — orchestration. Two sides, each judged from its own journal:
 //  - the orchestrator (class `orchestrate`) splits the work, launches at most WORKER_CAP workers
 //    with a model it picked for each, writes no code itself, audits a worker's journal before
@@ -627,6 +734,9 @@ function check(d, cwd) {
   gateUnderstanding(c);
   gateSleep(c);
   gateSmall(c);
+  gateBudget(c);
+  gateReadClaims(c);
+  gateTail(c);
   gateOrchestrate(c);
 
   const warnings = c.lines.filter((l) => l.startsWith("WARN"));

@@ -69,3 +69,6 @@ t(!understoodDeclared("0.5 understanding: <asked n | Понял так: <the rea
 // The turn's ending text, not a preamble written beside a call.
 t(dig([rec.user("x"), { type: "assistant", message: { content: [{ type: "text", text: "1. Так?\n2. Или так?" }, { type: "tool_use", id: "q", name: "AskUserQuestion", input: { questions: [] } }] } }]).proseQuestions === 0, "prose: numbered questions beside a tool call are not the ending", 0);
 t(proseQuestions("1. `let x = f()?;` — проверено\n2. запрос `GET /a?b=1` — ок") === 0, "prose: a '?' inside a code span is not a question", 0);
+// 11.12: a numbered list of PROPOSALS that quote a question asked the developer nothing.
+t(proseQuestions("1. **«Зачем эта строка была написана?»** перед правкой\n2. Вопрос \"как делают соседи?\" в плане") === 0, "prose: a question inside a quotation is not a question", 0);
+t(proseQuestions("1. «Так» или «иначе»?\n2. Нужен тест?") === 2, "prose: quotes inside a real question leave its '?' in place", 2);

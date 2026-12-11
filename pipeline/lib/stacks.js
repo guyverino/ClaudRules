@@ -113,4 +113,15 @@ function testKey(command) {
   return m ? m[0].replace(/\s*\d?[<>].*$/, "").replace(/\s+/g, " ").trim().toLowerCase() : "";
 }
 
-module.exports = { CODE_EXT, TEST_RUN_RE, withoutTreeChecks, TREE_MOVE_RE, FMT_RE, BUILD_RE, CODE_FILE_RE, TEST_OR_DOC_RE, SCRATCH_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, REVIEW_AGENTS, SUPPORT_AGENTS, escapeRe, testTargeted, testKey };
+// Text the assistant QUOTES is not text it says: a numbered proposal quoting a question asks
+// nothing, and a line quoting «прочитал целиком» or «стоит проверить» claims nothing. One copy for
+// the digest and the gates, so the two cannot drift.
+const QUOTE_SPANS_RE = /«[^»]*»|„[^“”]*[“”]|“[^”]*”|"[^"]*"/g;
+const withoutQuotes = (line) => String(line || "").replace(QUOTE_SPANS_RE, "");
+const withoutCodeSpans = (line) => String(line || "").replace(/`[^`]*`/g, "");
+
+// §0's size budget as the class line spells it: `объём ≈N файлов` / `budget ≈N files`.
+// The unit is required: "объём 40 МБ" or "frame budget 16 ms" on a receipt line is not a budget.
+const BUDGET_RE = /(?:объ[её]м|budget)\s*[:=]?\s*[≈~]?\s*(\d{1,3})\s*(?:code\s+)?(?:файл|file)/i;
+
+module.exports = { QUOTE_SPANS_RE, withoutQuotes, withoutCodeSpans, BUDGET_RE, CODE_EXT, TEST_RUN_RE, withoutTreeChecks, TREE_MOVE_RE, FMT_RE, BUILD_RE, CODE_FILE_RE, TEST_OR_DOC_RE, SCRATCH_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, REVIEW_AGENTS, SUPPORT_AGENTS, escapeRe, testTargeted, testKey };

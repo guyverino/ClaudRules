@@ -5,7 +5,7 @@
 // Nothing here judges: that is checks.js. This file only reads the record faithfully, and its
 // comments are the catalogue of shapes that fooled it once.
 
-const { CODE_EXT, TEST_RUN_RE, withoutTreeChecks, FMT_RE, BUILD_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, escapeRe, testTargeted, testKey } = require("./stacks");
+const { withoutQuotes, withoutCodeSpans, BUDGET_RE, CODE_EXT, TEST_RUN_RE, withoutTreeChecks, FMT_RE, BUILD_RE, LEAK_MARK_RE, OTHERS_RE, PULL_RE, RELEASE_ACK_RE, SHIP_RE, escapeRe, testTargeted, testKey } = require("./stacks");
 const { userTurnText, isTaskOpening, openingText, isBrief, textOf, isAgentCall, notificationText, NOTIFY_ID_RE } = require("./transcript");
 
 // §0.7 — the orchestrator's record. A brief must carry the developer's own words that authorised
@@ -512,6 +512,7 @@ function buildDigest(records, opts) {
     slashCommands: [],
     order: [],
     asks: [],
+    reads: [],
     lastText: "",
   };
   let fullText = "";
@@ -673,6 +674,14 @@ function buildDigest(records, opts) {
         const msg = String(inp.message || "");
         d.sends.push({ step, to: String(inp.to || ""), brief: isBrief(msg), quote: DEV_SAID_RE.test(msg) });
         d.order.push(step + ":send");
+      } else if (b.name === "Read") {
+        // §1: "read it in full" is a claim the record can check. A call with an offset or a limit
+        // read a part by construction; one without either may still have been cut at the tool's
+        // default line cap, which only its result shows and this record does not keep.
+        // Not in d.order: a research task reads hundreds of files, and the order list is for the
+        // calls the gates sequence (edits, builds, agents), not for every look.
+        // `pages` is a PDF range: a part, exactly like an offset.
+        d.reads.push({ step, file: String(inp.file_path || ""), partial: inp.offset !== undefined || inp.limit !== undefined || inp.pages !== undefined });
       } else if (b.name === "Skill") {
         d.skills.push({ step, skill: inp.skill || "", args: inp.args || "" });
         d.order.push(step + ":skill(" + (inp.skill || "") + ")");
@@ -691,6 +700,7 @@ function buildDigest(records, opts) {
   }
   // The class line is stated FIRST, so it must be read before any truncation.
   d.classLine = classDeclared(fullText);
+  d.budget = budgetDeclared(fullText);
   // Either language: the receipt itself is written in the developer language.
   d.hasReceipt = /(Class \+ recipe|Класс \+ рецепт)\s*:/i.test(fullText);
   d.assistantText = fullText.slice(-20000);
@@ -709,12 +719,33 @@ function understoodDeclared(text) {
 // Numbered questions in prose: list items ("1.", "2)", "**3.**") carrying a question mark. Two or
 // more in the text a turn ended on is the shape that sends the answer into a new task window; one
 // is a rhetorical line or a single yes/no, which a prompt answers just as well.
-// A `?` inside a code span (Rust's operator, a URL query, a regex) is not a question.
+// A `?` inside a code span (Rust's operator, a URL query, a regex) is not a question, and neither
+// is one inside a quotation: a numbered list of proposals that QUOTES a question («Зачем эта
+// строка была написана?») asks the developer nothing — it fired this WARN on 11.12.
 function proseQuestions(text) {
   return String(text || "")
     .split("\n")
-    .map((line) => line.replace(/`[^`]*`/g, ""))
+    .map((line) => withoutQuotes(withoutCodeSpans(line)))
     .filter((line) => /^\s*[*_]*\d{1,2}[.)][*_]*\s[^\n]*\?/.test(line)).length;
+}
+
+// §0's size budget: the LAST `объём ≈N` / `budget ≈N` stated on any class-declaration line, in
+// either form. Not read off classLine: that keeps 300 characters of one line and prefers the
+// keyword form over the arrow form, so a budget at the end of a long line, a budget re-stated in
+// the arrow form, or a receipt copy that left it out lost the number. null: none was stated.
+const CLASS_KEY_LINE_RE = /^\s*(?:\*\*)?(?:Класс|Class)(?:\s*\+\s*(?:recipe|рецепт))?\s*[:—-]/i;
+// The arrow form OPENS with the class name (`feature → …`, `**feature (…) → …**`): a receipt line
+// such as `2 runtime model: … -> …` merely contains a class-like word and an arrow.
+const CLASS_ARROW_LINE_RE = /^\s*(?:\*\*)?\s*(?:trivial|тривиал|small|мелк|небольш|feature|refactor|rename|signature|contract|bug|regression|perf|behavior|фич|рефактор|баг|регресс)[^\n]*(?:→|->)/i;
+function budgetDeclared(text) {
+  let budget = null;
+  for (const line of String(text || "").split("\n")) {
+    if (/<[^>]*>/.test(withoutCodeSpans(line))) continue; // a quoted template, not a declaration
+    if (!CLASS_KEY_LINE_RE.test(line) && !CLASS_ARROW_LINE_RE.test(line)) continue;
+    const m = line.match(BUDGET_RE);
+    if (m) budget = Number(m[1]);
+  }
+  return budget;
 }
 
 function classDeclared(text) {
@@ -746,4 +777,4 @@ function classDeclared(text) {
   return arrow ? arrow[0].trim() : "";
 }
 
-module.exports = { buildDigest, classDeclared, understoodDeclared, proseQuestions, collectWrites, scriptTargets, bareOf, withoutHeredocs, loopBodies, sleepShape };
+module.exports = { buildDigest, classDeclared, budgetDeclared, understoodDeclared, proseQuestions, collectWrites, scriptTargets, bareOf, withoutHeredocs, loopBodies, sleepShape };
