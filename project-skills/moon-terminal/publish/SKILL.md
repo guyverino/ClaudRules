@@ -395,11 +395,17 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
     Stopped at 1, 2 or 3 → both lines stay, so the next session is told again. The site checkout may
     be left written and unpushed: tell the developer so, with the reason, in the `atlas:` line of the
     report.
+15d. The product plan. If `docs-internal/product-plan/README.md` exists, follow its `/publish`
+    section on the merged change: it says where the plan's checkout is and which of its rows a merge
+    can make stale. The plan is private: nothing of it goes into this repository, its PRs or issues,
+    and an edit to it is committed in its own checkout and pushed only on the developer's word. No
+    such file → skip without a word.
 16. Report back the merge commit, the PR URL, a one-line gate summary (fmt/build/clippy/test/
     FireTest results), the `issues:` line from C2 with what was closed / rewritten / created, the
     result of the post-merge `main` test run from step 14, and `atlas: <n screens reshot, site commit
     | nothing to reshoot | declined, in a separate session | stopped, site not pushed: <why>>` with
-    `faq: <n answers to rewrite | not touched | not checked: declined or stopped>`.
+    `faq: <n answers to rewrite | not touched | not checked: declined or stopped>`, and the `plan:`
+    line 15d's file defines (none without that file).
 
 ## Scope & hygiene rules
 
