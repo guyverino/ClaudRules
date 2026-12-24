@@ -247,9 +247,10 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
 
     - **The mark.** The ruleset requires one status, `alena-review`; it comes within seconds to
       minutes and is not CI. Look at `gh api repos/Moonbot-Tech/MoonTerminal/commits/<sha>/statuses`;
-      not there yet → one background wait, never a loop with `sleep`:
+      not there yet → one background wait, never a loop with `sleep`. Written this way round it ends
+      on the mark; as a pipe `gh … | grep -m1` it sat out the whole timeout (#1825, 15 minutes):
       ```bash
-      timeout 900 gh pr checks <n> --watch --interval 10 | grep -m1 'alena-review.*pass'
+      grep -m1 'alena-review.*pass' < <(timeout 900 gh pr checks <n> --watch --interval 10 2>/dev/null)
       ```
     - **The merge**, squash (the history carries the `(#NN)` suffix it appends):
       ```bash
@@ -299,7 +300,7 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
     then confirm the remote is where you think:
     ```bash
     git fetch origin
-    git rev-parse --short HEAD origin/<branch>   # the two must match before you merge
+    git rev-parse HEAD origin/<branch>   # the two must match before you merge (--short takes one)
     ```
     On 2026-08-27 this exact combination reported a green PR while the branch on origin still
     carried the pre-rebase commit.
