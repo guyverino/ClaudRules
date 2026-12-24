@@ -432,12 +432,24 @@ bites on every second change. One run at this gate costs nothing and leaves the 
 Run whatever *static* checks the repo has — contract tests, lint, format: they catch architecture
 violations (hardcode, wrong layer, banned imports) before runtime. Contract tests that live inside
 the test suite are not run here: they ride the suite's one run at the publish step (§6, R8).
-Build with the exact command from that block what the developer will run or look at, plus the
-linter with **warnings denied** on the crates or packages the change touched, all their targets
-(tests, benches and examples are where a signature break hides). The workspace-wide lint, like the
-full suite, belongs to the publish step: a lint of untouched code finds nothing a task introduced.
+The gate has three steps, and **each has its own moment** (R12):
 
-🚩 **Gate:** clean build **and** green static checks. A build that doesn't compile is never
+1. **Linter** — **warnings denied**, on the crates or packages the change touched, all their
+   targets (tests, benches and examples are where a signature break hides). It type-checks
+   everything the build would, without compiling the code itself, so it is the only one that runs
+   **before the review and beside it**. It does execute build scripts and proc-macros: for the leak
+   review above it is a build. The workspace-wide lint, like the full suite, belongs to the publish step:
+   a lint of untouched code finds nothing a task introduced.
+2. **Targeted tests** (§6) — after the review's fixes are in, on a green linter.
+3. **The build** of what the developer will run or look at, with the exact command from that block —
+   last, once, when no known edit is left: right before §7 drives it.
+
+A build or a test made before the review is thrown away by its first fix. What needs one earlier is
+named out loud: a bug's repro (§1), a measurement, a change that cannot be judged without running
+it. A repo with no linter uses its cheapest type check in step 1, and the build when it has neither.
+
+🚩 **Gate** (closed by step 3, before §7; the review needs only step 1): clean build **and** green
+static checks. A build that doesn't compile is never
 bypassable. A *pre-existing* failure may be stepped over only if I name it and show it also fails
 on an unmodified tree. "No static checks configured" is a finding to report, not a pass. **Never
 validate the wrong build artifact** — same profile, same features as the change ships under; if it
@@ -448,7 +460,7 @@ only manifests under another profile, that's the one I build.
 Instrument: one **named agent** per angle, defined in `~/.claude/agents/` and told there to
 **refute, not confirm** — a fresh context is the whole point. Each definition carries its own
 search procedure, return contract and read-only tool set (`Read, Grep, Glob` — no shell, no write
-tools), so a reviewer physically cannot touch the tree while the build runs. `/code-review` runs
+tools), so a reviewer physically cannot touch the tree while the linter runs. `/code-review` runs
 inline and inherits this session's context, my reasoning included, so it is never one of the
 row's angles and is **not part of any lane** (R2). On request only; never `--fix` — it writes to
 the tree.
@@ -458,8 +470,8 @@ Each agent gets the changed-file list, the diff, the repo file, and one paragrap
 agreement. They have no shell, so whatever they must see travels in that prompt.
 
 Fire every reviewer as parallel Agent calls in ONE response, each by its own name — and put the
-build command in that same response, so the build runs while they do. One response, never a chain
-of one-agent responses.
+linter (§5, step 1) in that same response, so it runs while they do; the build and the tests wait
+for the answers. One response, never a chain of one-agent responses.
 
 Each name is a different **search procedure**, not a different topic — fire exactly the ones my
 §0 line named, no more and no fewer:
@@ -514,18 +526,19 @@ name it cites has callers (grep), the guard it relies on has its preconditions m
 "divergence from the reference" is older than a day (`git log -S`). When a finding turns on how a third-party API or
 protocol actually behaves, **I fetch its current docs myself** before accepting or refuting it — a
 stale-API mismatch is invisible to pure code-reading, and §10 names the library and what I
-checked. Confirmed fixes go in as ONE batch, then §5's build and static checks re-run once, with
-the targeted tests below; the full suite waits for the publish step. Zero findings is legitimate
+checked. Confirmed fixes go in as ONE batch, then §5 runs through once in its order — linter,
+targeted tests, build; the full suite waits for the publish step. Zero findings is legitimate
 only if I say "0 findings" out loud.
 
 🚩 **The full test suite runs ONCE per change, at the publish step — not per task** (R2, R8; the
 developer's call on 2026-11-07, when a task's rounds cost 30 minutes of builds and full runs, most
-of it re-testing code the round never touched). Inside a task, after each fix batch: the build of
-what the developer looks at, the linter on the touched crates (§5), and the **targeted** tests of the
-modules the change touched (`cargo test -p crate module`) — where that is cheap. A crate whose test
+of it re-testing code the round never touched). Inside a task, after a fix batch: the linter on the
+touched crates, the **targeted** tests of the modules the change touched (`cargo test -p crate
+module`) — where that is cheap — and, once no edit is left, the build of what the developer looks
+at (§5's order). A crate whose test
 target rebuilds a heavy binary is left to the publish run, and §10 says so. The full suite runs
 inside a task only when the developer asks, or when the change is to the test infrastructure
-itself. **When §9 owes a `fix-diff`, nothing more than the build and the linter runs beside it**:
+itself. **When §9 owes a `fix-diff`, only the linter runs beside it**:
 finding a reason for one more edit is that agent's whole job.
 The publish run goes through the recorder, so a tree that passed is remembered and not tested
 again: `node "{{CLAUDE_HOME}}\pipeline\tested-tree.js" run -- <the repo's suite command>` —
@@ -536,7 +549,7 @@ already passed under this exact command, skip it and say so; any other exit = ru
 (§1, §7) is targeted and is not this run. A **targeted** run (`cargo test -p crate name`) is the
 build-equivalent and is not bounded — but it is run **once per edit**: the same command again with nothing changed between only re-prints what
 was already on screen, and each re-run is a whole turn over the full context. The batch itself
-lands in **one pass**: every confirmed fix, then one build — not fix, check, next fix, next check
+lands in **one pass**: every confirmed fix, then one check — not fix, check, next fix, next check
 (seven checks in 76 s on one round). One pass is **atomic**: Edit calls in one response, or ONE
 spec through `node "{{CLAUDE_HOME}}\pipeline\apply-batch.js" <spec>` — it checks every hunk
 first, reports every stale `old` at once and writes nothing unless all match — never a hand-rolled
@@ -549,8 +562,8 @@ landed (three red clippy runs on one round, 03.10). The checker counts the full 
 one tree (a pull, rebase or switch puts a new tree under the next run), the repeat without an
 edit, a build launched blind beside an edit that failed, and the fix-by-fix ping-pong after the
 review — per review round, closed by a commit or the full suite, as green builds each followed by
-one more code fix; repairing a red build and §9's builds (the one beside fix-diff, the one after
-its fix) are not pairs.
+one more code fix; repairing a red build and §9's checks (the linter beside fix-diff, the build
+after its fix) are not pairs.
 
 ## 7. Runtime verification (the strongest gate)
 
@@ -625,8 +638,8 @@ Below that condition I read my own delta and the build covers it. This is the on
 pipeline trusts my proofreading, and it is a measured call (R2), not a mood.
 
 🚩 **Gate:** it runs **once**. A confirmed `high` → fix, build, and I read that fix myself — no
-second run; the checker warns on it. Only the build and the linter run beside it; the targeted
-tests follow its answer, and the full suite waits for the publish step (§6) — the checker warns on
+second run; the checker warns on it. Only the linter runs beside it; the targeted tests and the
+build follow its answer, and the full suite waits for the publish step (§6) — the checker warns on
 a suite launched before the answer when its fix then re-ran it. Wrote nothing after §6 → §6 already
 covered the shipping tree; say so in §10.
 
@@ -1045,8 +1058,8 @@ the review and the green build; only §2 (model) and §7 (runtime) catch it.
 
 What scales with the task — its class, plus the one ground it lands on — is the **width** of §6,
 never its existence: it fires on everything but trivial, and §7 on everything with a runtime
-surface. The parallel reviewers are the default, not the expensive option — backgrounded behind the
-build, they cost wall-clock once. The heavy runtime harness is what scales down on a small change,
+surface. The parallel reviewers are the default, not the expensive option — backgrounded beside the
+linter, they cost wall-clock once. The heavy runtime harness is what scales down on a small change,
 not §7 itself: every non-trivial change gets **some** observation, even if it's one counter or one
 screenshot. "Too expensive" is a reason to run the narrow version and say so in §10 — never a
 reason to run zero.

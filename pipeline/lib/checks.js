@@ -306,7 +306,7 @@ function gateTestRuns(c) {
     return Boolean(rerun && !movedBetween(beside.step, rerun.step));
   });
   if (besideDelta) {
-    c.lines.push("WARN  s9 - the full suite ran before fix-diff answered, then again after its fix: beside fix-diff only the build and the linter run, the suite waits for its answer");
+    c.lines.push("WARN  s9 - the full suite ran before fix-diff answered, then again after its fix: beside fix-diff only the linter runs, the suite waits for its answer");
   }
   const lastRun = new Map(); // test key -> step of its previous run
   let repeats = 0;

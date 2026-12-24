@@ -169,3 +169,25 @@ Six were not, and one of the covered ones turned out to be covered only on paper
 The same pass found the checker's own false alarm: a numbered list of proposals that quoted a
 question («…?») was counted as questions put to the developer. Quotations are now stripped before
 counting, like code spans were.
+
+## R12 — the order inside the build gate (2026-12-24)
+
+Eight days of journals (881 of them, main sessions and subagents), timestamps only:
+
+- **Compiling, not testing, is the cost.** The visible outputs held about 38 h of compile phases
+  against 2.6 h of test execution. Shortening the list of tests saves almost nothing; compiling less
+  often does.
+- **Most of it lands after the first review.** Over the 48 workers that had both a review and a
+  build, 24.5 of 34.3 h of build-tool time ran after the first reviewer was launched: about 6 runs
+  per worker before it, 11 after. The rule of the time put the build in the reviewers' own response,
+  so every accepted finding threw that build away.
+- **Repeats are not the problem**: 74 of 1148 runs repeated a kind of check with no edit between
+  (2 h). Neither are the reviewers: 6 % of the workers' active time.
+
+→ §5 gives each step its moment: the linter (a full type check, no code generation) before and
+beside the review, the targeted tests after its fixes, the build once at the end. The order is a
+prediction, not a measurement yet: the next pass over the journals compares the 6 and the 11.
+
+The same pass showed a rule losing to a checklist: a decision to stop waiting for CI, recorded in
+memory, was never written into the publish skill, and sessions went on following the skill for
+three months. A decision that changes a procedure is written into the procedure.

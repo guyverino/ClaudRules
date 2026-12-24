@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Publish a local change to Moonbot-Tech/MoonTerminal as a Pull Request and land it on main. Creates/uses a topic branch, rebases onto origin/main and resolves conflicts locally, runs the local gates (cargo fmt --check, build --all-targets, clippy -D warnings, cargo test, FireTest when a runtime surface is touched), reconciles the open GitHub issues (Closes / Refs, rewrite or split the partly-done ones after merge), pushes and opens a PR, then waits for CI to pass before squash-merging; asks once about reshooting the site's atlas and does it after the merge. Trigger on "выложи правку" / "publish my change" / "open a PR" / "/publish".
+description: Publish a local change to Moonbot-Tech/MoonTerminal as a Pull Request and land it on main. Creates/uses a topic branch, rebases onto origin/main and resolves conflicts locally, runs the local gates (cargo fmt --check, build --all-targets, clippy -D warnings, cargo test, FireTest when a runtime surface is touched), reconciles the open GitHub issues (Closes / Refs, rewrite or split the partly-done ones after merge), pushes and opens a PR, squash-merges it on green local gates without waiting for CI, and watches CI in the background; asks once about reshooting the site's atlas and does it after the merge. Trigger on "выложи правку" / "publish my change" / "open a PR" / "/publish".
 ---
 
 # Publish a change as a Pull Request
@@ -237,31 +237,43 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
     ```
     If a PR for this branch already exists, use `gh pr edit --body ...` instead of `create`.
 
-13. **Wait for CI, THEN land it.** The developer's "publish" means the change reaches `main`,
-    not that a PR is open — do not stop at the PR and wait to be asked. But the merge is the
-    LAST step, gated on green CI — never before.
+13. **Land it on green local gates. CI does not hold the merge** (the developer's decision of
+    2026-09-28, confirmed 2026-12-24: stage C already ran CI's fmt, clippy and tests, and the wait
+    kept every PR open for the length of a CI run). For the developer's own PRs it stands over the line
+    in `CONTRIBUTING.md` that every CI gate is meant to be green before a merge. "Publish" means the change reaches `main`, not that a PR is open — do
+    not stop at the PR and wait to be asked.
 
-    **Do NOT use `gh pr merge --auto` on this repo.** `--auto` only waits for *required* status
-    checks, and this repo configures none — so it merges the instant the PR is mergeable,
-    before CI has run. That is exactly how a red `main` gets shipped. Wait explicitly instead:
-    ```bash
-    gh pr checks <n> --watch --fail-fast   # blocks until every check finishes; non-zero on any failure
-    ```
-    Only if that exits 0 — every check green — merge (squash is this repo's convention; its
-    history carries the `(#NN)` suffix squash appends):
-    ```bash
-    gh pr merge <n> --squash
-    ```
-    **Any red check → STOP, do not merge, report which check failed.** This repo does not commit
-    `Cargo.lock` and its deps are branch refs, so CI can turn red with no change to this diff at
-    all — a dependency's HEAD moved. When that happens the failure is not yours to merge over and
-    not yours to fix by forcing; report it and leave `main` untouched.
+    Order: 13a (did `main` move) → the required mark → merge → CI watched in the background.
 
-    A local stage-C gate you could not clear is also a stop: never merge over it.
+    - **The mark.** The ruleset requires one status, `alena-review`; it comes within seconds to
+      minutes and is not CI. Look at `gh api repos/Moonbot-Tech/MoonTerminal/commits/<sha>/statuses`;
+      not there yet → one background wait, never a loop with `sleep`:
+      ```bash
+      timeout 900 gh pr checks <n> --watch --interval 10 | grep -m1 'alena-review.*pass'
+      ```
+    - **The merge**, squash (the history carries the `(#NN)` suffix it appends):
+      ```bash
+      gh pr merge <n> --squash
+      ```
+      Never `--admin` without the developer's direct word.
+    - **CI, in the background**, on the PR's own run — it goes on after the merge, and the run on
+      `main` may be cancelled by the next push (step 14). Take the run id before merging:
+      ```bash
+      gh run watch <run id> --exit-status --interval 60
+      ```
+      The report does not wait for it: it says `CI: running, watched`. **Red → fix it at once**, on a
+      new `fix/...` branch through this same skill, without asking; a dependency whose HEAD moved is
+      named as such.
 
-    **13a. Green CI on the PR is not green CI on `main`. Re-sync before landing.**
+    What still stops the merge: a red or skipped gate of stage C, a missing mark, a moved `main` not
+    re-gated (13a). Only CI runs cargo-deny, the station's musl build, the tour site and the macOS and
+    Linux probes (the probes are workflows of their own, `gh pr checks <n>` lists them): a PR that
+    touches a lockfile, the station, the tour or platform code names in the report which of these it
+    leaves to CI, and their result is read when the background watch ends.
 
-    A PR's checks run against the base it was pushed on. On a busy day several PRs sit green at
+    **13a. Green on this branch is not green on `main`. Re-sync before landing.**
+
+    A PR's gates, local or CI, ran against the base it was rebased on. On a busy day several PRs sit green at
     once, each tested against a base that does not contain the others, and the first thing to see
     the combination is the post-merge build — after it is already on `main`. Two clean diffs that
     touch different lines of the same `match` merge textually clean and break each other.
@@ -277,14 +289,13 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
       2. Re-run stage C on the COMBINED tree — at minimum the clippy and test steps (step 9's
          `check` reports the moved tree and sends it through `run`); the whole stage if
          the rebase pulled in anything that touches this diff's files.
-      3. `git push --force-with-lease`, then wait for CI again (`gh pr checks <n> --watch`).
-      4. Only then merge.
+      3. `git push --force-with-lease`, wait for the mark on the new commit, merge.
 
     **Check that the push actually landed — twice bitten here.** `--force-with-lease` is refused
     with `! [rejected] … (stale info)` whenever the local knowledge of the remote ref is stale,
     which a background `gh` call is enough to cause. And never pipe the push through `tail`/`head`
     in an `&&` chain: the pipeline's status is the LAST command's, so a rejected push exits 0 and
-    the chain proceeds to watch — and pass — the run from BEFORE the push. Push on its own line,
+    the chain proceeds to merge the commit from BEFORE the push. Push on its own line,
     then confirm the remote is where you think:
     ```bash
     git fetch origin
@@ -402,7 +413,7 @@ Say in one line what is about to go out before every push and `gh pr merge` belo
     such file → skip without a word.
 16. Report back the merge commit, the PR URL, a one-line gate summary (fmt/build/clippy/test/
     FireTest results), the `issues:` line from C2 with what was closed / rewritten / created, the
-    result of the post-merge `main` test run from step 14, and `atlas: <n screens reshot, site commit
+    result of the post-merge `main` test run from step 14, `CI: running, watched | green | red: <job>`, and `atlas: <n screens reshot, site commit
     | nothing to reshoot | declined, in a separate session | stopped, site not pushed: <why>>` with
     `faq: <n answers to rewrite | not touched | not checked: declined or stopped>`, and the `plan:`
     line 15d's file defines (none without that file).
