@@ -13,6 +13,13 @@ const { userTurnText, isTaskOpening, openingText, isBrief, textOf, isAgentCall, 
 // an audit is `gate-check.js digest … --agent <id>` (a subagent worker) or `--session <id>` (a
 // worker session); a work-branch merge is `git merge orch/<topic>--<part>`, the shape §0.7 names.
 const DEV_SAID_RE = /^\s*(?:developer said|разработчик сказал)\s*:\s*\S/im;
+// The files a project makes every task open first, ` · ` between paths; `none` when it names none.
+const READ_FIRST_RE = /^[ \t]*read first[ \t]*:[ \t]*(\S.*)$/im;
+function readFirstOf(text) {
+  const m = String(text || "").match(READ_FIRST_RE);
+  if (!m || /^none\b/i.test(m[1])) return [];
+  return m[1].split(" · ").map((p) => p.trim().replace(/^["'`]+|["'`]+$/g, "")).filter(Boolean);
+}
 // The id audited, as `agent:<id>` or `session:<id>`. `--agent` wins over a `--session` beside it:
 // the pipeline mod pins `--session <own id>` onto every by-hand digest, and that is the
 // orchestrator's own session, never a worker (checks.js drops it).
@@ -504,6 +511,7 @@ function buildDigest(records, opts) {
     prompt: "",
     // The task was handed over by an orchestrator (§0.7): a worker's task, which never ships.
     brief: false,
+    readFirst: [],
     agents: [],
     sends: [],
     shell: [],
@@ -548,6 +556,7 @@ function buildDigest(records, opts) {
     if (!d.prompt && isTaskOpening(rec, opts)) {
       const opening = openingText(rec, opts) || "";
       d.brief = isBrief(opening);
+      d.readFirst = d.brief ? readFirstOf(opening) : [];
       // The worker's tree (§0.7 brief line `worktree: <dir> · …`): its writes land there, so it is
       // the project the gates judge — not the orchestrator's checkout the audit runs from.
       d.worktree = d.brief ? ((opening.match(/^\s*worktree:\s*["'`]?(.+?)["'`]?\s*(?:·|$)/m) || [])[1] || "") : "";
@@ -607,6 +616,7 @@ function buildDigest(records, opts) {
           brief: isBrief(inp.prompt),
           model: String(inp.model || ""),
           quote: DEV_SAID_RE.test(String(inp.prompt || "")),
+          readFirst: READ_FIRST_RE.test(String(inp.prompt || "")),
         };
         d.agents.push(agent);
         agentByCall.set(b.id, agent);
@@ -672,7 +682,7 @@ function buildDigest(records, opts) {
       } else if (b.name === "SendMessage") {
         // A brief to a worker SESSION (§0.7); any other message is coordination and is not judged.
         const msg = String(inp.message || "");
-        d.sends.push({ step, to: String(inp.to || ""), brief: isBrief(msg), quote: DEV_SAID_RE.test(msg) });
+        d.sends.push({ step, to: String(inp.to || ""), brief: isBrief(msg), quote: DEV_SAID_RE.test(msg), readFirst: READ_FIRST_RE.test(msg) });
         d.order.push(step + ":send");
       } else if (b.name === "Read") {
         // §1: "read it in full" is a claim the record can check. A call with an offset or a limit

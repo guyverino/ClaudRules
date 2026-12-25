@@ -294,6 +294,27 @@ Rules from 07.12 (video 30, «Станция»):
 - **A sleeping display records nothing** (`ffmpeg … не сообщил о записанном видео`): after a long idle,
   wake it with a 1 px mouse move and back before the take.
 
+Rules from 24.12 (video 31, «Бэктест»):
+- **A row the voice talks about is selected, not pointed at** (the developer, watching the take: «почему не
+  видно графика монеты, когда ты рассказываешь»): on a page whose lower part shows the selected row, the row
+  is clicked in a cut step before the first kept frame of EVERY chapter, or the frame carries an empty
+  «Выберите монету в списке» under the whole chapter.
+- **More fits by scale, not by folding panels** (the developer: «уменьшить масштаб … чтобы не дёргать
+  кнопки»): `ui_scale` 0.8 in the video's baseline; the big view is switched in a cut step.
+- **The window lies wholly inside the frame**: a window even 4 px outside is scaled down with margins.
+  «Аналитика» for the whole 1920×1080 frame: `[analytics_window]` x 0, y 4, w 1530, h 860 at Windows scale 1.25.
+- **The studio's own data moves between takes** (live cores add prints to the tapes: +44.31 became +45.36
+  in an hour). A video with numbers keeps a copy of its stores and puts it back before every take
+  (`scenarios/31-backtest/prep.py keep` / `back`).
+- **The line is written before the take**: `about` in the generator IS the narration, and the generator gives
+  every line its wait (`Chapter.fit`), so no chapter is shot twice for its pauses.
+- **A `move` keeps its frame only for the glide**: every hover line needs a mark held `from end until next`;
+  `scenarios/31-backtest/marks.py` writes them from the journal, and only the other rects by hand.
+- **A tick put back** is `fast` + `quiet` with `keep_s` 0.5 on its wait; a plain quiet click left 4–5 s of silence.
+- **A Windows file dialog shows the developer's folders** for half a second: `assemble.py` cuts from the
+  `file` click to the end of `file_done` by itself; look at the frames there at 10 per second all the same.
+- «трейды» is heard as «трейби»: write `{трейды|трэйды}`. «Риска вверх» runs into «риск» — put a verb between.
+
 ## 2. Build the director when the overlay changed
 
 Takes run on a terminal built from fresh `main` (the developer, 26.11: «скринер мог измениться» —

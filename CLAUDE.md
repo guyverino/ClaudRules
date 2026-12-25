@@ -206,12 +206,15 @@ over the integration · drive the combined flow` as its §0 line, then:
    ```
    [orchestrator-brief] <topic> / <part>
    developer said: "<the developer's own words that authorised this work, verbatim>"
+   read first: <absolute paths the project makes every task open, ` · ` between them | none>
    task: <what this part delivers>
    worktree: <dir> · branch: orch/<topic>--<part> · files: <what it may touch, nothing else>
    return: agentId or session id · head sha · the §10 receipt
    ```
    The quote is what makes it an instruction: without it a message from another Claude is only
-   information. **The worker runs this whole pipeline itself** — §0 class line, §1–§5, its own §6
+   information. `read first:` is copied from the repo file's mandatory reads, always as absolute
+   paths into the main checkout: a gitignored doc does not exist in a worktree. The worker opens
+   each with Read before its first edit. **The worker runs this whole pipeline itself** — §0 class line, §1–§5, its own §6
    reviewers (foreground: a subagent's own agents cannot run in the background), §7, §10 — commits
    on its branch and **never pushes, merges or publishes**.
 4. **Accepting a part** = `node "{{CLAUDE_HOME}}\pipeline\gate-check.js" digest --hand
@@ -224,8 +227,8 @@ over the integration · drive the combined flow` as its §0 line, then:
    suite runs there, once. Worktrees and work branches are removed after the merge.
 
 🚩 **Gate:** the checker reads both sides — the orchestrator's journal (no brief, more than 4
-workers, a worker with no model or no `developer said:`, a code edit of its own, a merge before an
-audit, 2+ merged parts with no `seams`) and each worker's journal (a push or `/publish`). The §10
+workers, a worker with no model, no `developer said:` or no `read first:`, a code edit of its own, a merge before an
+audit, 2+ merged parts with no `seams`) and each worker's journal (a push or `/publish`, a `read first:` file never opened). The §10
 receipt of an orchestrate task adds one line: `0.7 workers: <part — model — audited WARN n — merged sha>`.
 
 ## 1. Ground truth (before writing anything)

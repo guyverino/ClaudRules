@@ -672,6 +672,8 @@ function gateOrchestrate(c) {
     if (unpicked.length) c.lines.push("WARN  s0.7 - " + unpicked.length + " worker(s) launched with no explicit model: the orchestrator picks opus / sonnet / haiku per part and says why");
     const unquoted = workers.concat(briefs).filter((b) => !b.quote);
     if (unquoted.length) c.lines.push("WARN  s0.7 - " + unquoted.length + " brief(s) without a `developer said:` line: the worker has no authority beyond a message from another Claude");
+    const noReads = workers.concat(briefs).filter((b) => !b.readFirst);
+    if (noReads.length) c.lines.push("WARN  s0.7 - " + noReads.length + " brief(s) without a `read first:` line: name the files the project makes every task open, by absolute path, or write `none`");
     if (c.codeTouched && !skipDeclared(c.said, "orchestrat|оркестр")) c.lines.push("WARN  s0.7 - the orchestrator edited project code itself: a part goes to a worker, a merge conflict included");
     // Each merge of a worker's branch needs an audit of a worker journal before it — counted, not
     // matched: the record ties an agent id to its branch nowhere a script can read.
@@ -710,6 +712,9 @@ function gateOrchestrate(c) {
     }
   }
   if (d.brief) {
+    const opened = new Set((d.reads || []).map((r) => baseName(r.file)));
+    const unread = (d.readFirst || []).filter((p) => !opened.has(baseName(p)));
+    if (unread.length) c.lines.push("WARN  s0.7 - the brief's `read first:` was not opened with Read: " + unread.join(", "));
     const shipped = d.shell.some((s) => flag(s, "ship", SHIP_RE)) || d.skills.some((s) => /^publish$/i.test(s.skill));
     if (shipped) c.lines.push("WARN  s0.7 - a worker pushed, merged on the forge or ran /publish: the orchestrator merges its branch and publishes the integration branch once");
   }

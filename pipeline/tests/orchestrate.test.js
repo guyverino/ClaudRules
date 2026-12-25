@@ -15,7 +15,7 @@ const dig = (recs, opts) => {
 };
 const lines = (recs, opts) => check(dig(recs, opts), "").lines.join("\n");
 
-const BRIEF = '[orchestrator-brief] widgets / parser\ndeveloper said: "split it, go"\ntask: parse the widget file';
+const BRIEF = '[orchestrator-brief] widgets / parser\ndeveloper said: "split it, go"\nread first: none\ntask: parse the widget file';
 const peer = (body) => ({
   type: "user",
   isMeta: true,
@@ -59,6 +59,16 @@ const merge = (id, part) => rec.bash(id, "git merge --no-ff orch/widgets--" + pa
 t(/WARN {2}s0\.7 - orchestrate declared, yet no brief/.test(lines([rec.user("x"), orch])), "orch: no brief warns", "warn");
 t(!/s0\.7/.test(lines([rec.user("x"), orch, worker("w1", "opus")])), "orch: a briefed worker with a model is clean", "silent");
 t(/no explicit model/.test(lines([rec.user("x"), orch, worker("w1", "")])), "orch: a worker with no model warns", "warn");
+t(/without a `read first:`/.test(lines([rec.user("x"), orch, worker("w1", "haiku", '[orchestrator-brief] a / b\ndeveloper said: "go"\ntask: x')])), "orch: a brief with no read-first line warns", "warn");
+{
+  // The worker side: a named file must be opened with Read, a part of it included.
+  const must = '[orchestrator-brief] widgets / parser\ndeveloper said: "go"\nread first: E:/main/docs/house rules.md · E:/main/docs/other.md\ntask: x';
+  const read = (id, file) => tool(id, "Read", { file_path: file, offset: 5 });
+  const one = check(dig([root(must), read("r1", "E:\\main\\docs\\house rules.md")], { subagent: true }), "").lines.join("\n");
+  t(/not opened with Read: E:\/main\/docs\/other\.md$/m.test(one), "worker: only the unopened read-first file warns", one);
+  const all = check(dig([root(must), read("r1", "E:/main/docs/house rules.md"), read("r2", "E:/main/docs/other.md")], { subagent: true }), "").lines.join("\n");
+  t(!/read first/.test(all), "worker: every read-first file opened is clean", "silent");
+}
 t(/without a `developer said:`/.test(lines([rec.user("x"), orch, worker("w1", "haiku", "[orchestrator-brief] a / b\ntask: x")])), "orch: a brief with no quote warns", "warn");
 t(/5 workers briefed, the cap is 4/.test(lines([rec.user("x"), orch].concat([1, 2, 3, 4, 5].map((i) => worker("w" + i, "sonnet"))))), "orch: a fifth worker warns", "warn");
 t(/edited project code itself/.test(lines([rec.user("x"), orch, worker("w1", "opus"), rec.edit("e1", "src/a.rs")])), "orch: its own code edit warns", "warn");
