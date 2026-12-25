@@ -68,6 +68,10 @@ t(/without a `read first:`/.test(lines([rec.user("x"), orch, worker("w1", "haiku
   t(/not opened with Read: E:\/main\/docs\/other\.md$/m.test(one), "worker: only the unopened read-first file warns", one);
   const all = check(dig([root(must), read("r1", "E:/main/docs/house rules.md"), read("r2", "E:/main/docs/other.md")], { subagent: true }), "").lines.join("\n");
   t(!/read first/.test(all), "worker: every read-first file opened is clean", "silent");
+  const twin = check(dig([root(must), read("r1", "E:/main/docs/house rules.md"), read("r2", "E:/wt/parser/docs/other.md")], { subagent: true }), "").lines.join("\n");
+  t(/not opened with Read: E:\/main\/docs\/other\.md$/m.test(twin), "worker: the worktree's namesake is not the named file", twin);
+  const none = check(dig([root(must.replace(/read first: .*/, "read first: `none`"))], { subagent: true }), "").lines.join("\n");
+  t(!/read first/.test(none), "worker: a backticked none names no file", none);
 }
 t(/without a `developer said:`/.test(lines([rec.user("x"), orch, worker("w1", "haiku", "[orchestrator-brief] a / b\ntask: x")])), "orch: a brief with no quote warns", "warn");
 t(/5 workers briefed, the cap is 4/.test(lines([rec.user("x"), orch].concat([1, 2, 3, 4, 5].map((i) => worker("w" + i, "sonnet"))))), "orch: a fifth worker warns", "warn");
@@ -130,6 +134,7 @@ t(/merged \(step 2\) with 0 worker audit/.test(lines([rec.user("x"), orch, worke
   t(/no seams angle ran/.test(lines(seamsEarly)), "seams: a run before the last merge does not cover the integration", "warn");
   const rebrief = [rec.user("x"), orch].concat([1, 2, 3, 4].map((i) => tool("s" + i, "SendMessage", { to: "repo-0" + i, message: BRIEF })), [tool("s9", "SendMessage", { to: "repo-01", message: BRIEF })]);
   t(!/the cap is/.test(lines(rebrief)), "cap: a re-brief of the same session is one worker", "silent");
+  t(!/without a `read first:`/.test(lines(rebrief)), "orch: a session brief carries its read-first line", "silent");
 }
 {
   // The class: orchestrate only as the declared name; a bold arrow line is a declaration.

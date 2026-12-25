@@ -17,7 +17,7 @@ const DEV_SAID_RE = /^\s*(?:developer said|разработчик сказал)\
 const READ_FIRST_RE = /^[ \t]*read first[ \t]*:[ \t]*(\S.*)$/im;
 function readFirstOf(text) {
   const m = String(text || "").match(READ_FIRST_RE);
-  if (!m || /^none\b/i.test(m[1])) return [];
+  if (!m || /^["'`]?none\b/i.test(m[1])) return [];
   return m[1].split(" · ").map((p) => p.trim().replace(/^["'`]+|["'`]+$/g, "")).filter(Boolean);
 }
 // The id audited, as `agent:<id>` or `session:<id>`. `--agent` wins over a `--session` beside it:

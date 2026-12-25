@@ -712,8 +712,10 @@ function gateOrchestrate(c) {
     }
   }
   if (d.brief) {
-    const opened = new Set((d.reads || []).map((r) => baseName(r.file)));
-    const unread = (d.readFirst || []).filter((p) => !opened.has(baseName(p)));
+    // The whole path, not the name: a worktree carries its own AGENTS.md and README.md.
+    const whole = (p) => String(p || "").replace(/\\/g, "/").toLowerCase();
+    const opened = new Set((d.reads || []).map((r) => whole(r.file)));
+    const unread = (d.readFirst || []).filter((p) => !opened.has(whole(p)));
     if (unread.length) c.lines.push("WARN  s0.7 - the brief's `read first:` was not opened with Read: " + unread.join(", "));
     const shipped = d.shell.some((s) => flag(s, "ship", SHIP_RE)) || d.skills.some((s) => /^publish$/i.test(s.skill));
     if (shipped) c.lines.push("WARN  s0.7 - a worker pushed, merged on the forge or ran /publish: the orchestrator merges its branch and publishes the integration branch once");
